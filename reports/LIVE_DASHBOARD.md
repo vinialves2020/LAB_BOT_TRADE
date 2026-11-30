@@ -1,5 +1,5 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-11-30 09:15:42 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-11-30 09:30:44 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
 - **Patrimonio Liquido Total**: **$974.54 USDT** (`-2.55%`)
@@ -11,9 +11,9 @@
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $59,324.01 | ⚪ **CASH** | **-0.83%** | `MACRO_BEAR` | `61%` | `+35.4 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **ETHUSDT** | $1,653.56 | ⚪ **CASH** | **-1.32%** | `MACRO_BEAR` | `68%` | `-9.9 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **SOLUSDT** | $71.34 | ⚪ **CASH** | **+0.06%** | `MACRO_BEAR` | `74%` | `-3.6 bps` | Tendência neutra (+0.06% dentro do buffer ±0.80%) |
+| **BTCUSDT** | $59,301.18 | ⚪ **CASH** | **-0.83%** | `MACRO_BEAR` | `61%` | `+35.4 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **ETHUSDT** | $1,653.05 | ⚪ **CASH** | **-1.32%** | `MACRO_BEAR` | `68%` | `-9.9 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **SOLUSDT** | $71.43 | ⚪ **CASH** | **+0.06%** | `MACRO_BEAR` | `74%` | `-3.6 bps` | Tendência neutra (+0.06% dentro do buffer ±0.80%) |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
