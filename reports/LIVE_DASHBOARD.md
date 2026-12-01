@@ -1,23 +1,25 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-01 12:30:44 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-01 12:45:50 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$974.54 USDT** (`-2.55%`)
-- **Caixa Disponivel**: **$974.54 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$0.00 USDT**
+- **Patrimonio Liquido Total**: **$974.48 USDT** (`-2.55%`)
+- **Caixa Disponivel**: **$902.58 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$71.90 USDT**
 - **Trades Realizados**: **19** | **Taxa de Acerto (Win Rate)**: **42.1%** | **PnL Realizado**: **$-25.47 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $61,228.43 | ⚪ **CASH** | **-0.37%** | `MACRO_BEAR` | `52%` | `+11.6 bps` | Tendência neutra (-0.37% dentro do buffer ±0.80%) |
-| **ETHUSDT** | $1,711.43 | ⚪ **CASH** | **-0.41%** | `MACRO_BEAR` | `57%` | `-36.4 bps` | Tendência neutra (-0.41% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $73.78 | ⚪ **CASH** | **+0.80%** | `MACRO_BEAR` | `61%` | `+5.8 bps` | Tendência neutra (+0.80% dentro do buffer ±0.80%) |
+| **BTCUSDT** | $61,217.93 | ⚪ **CASH** | **-0.37%** | `MACRO_BEAR` | `52%` | `+11.6 bps` | Tendência neutra (-0.37% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,714.13 | ⚪ **CASH** | **-0.41%** | `MACRO_BEAR` | `57%` | `-36.4 bps` | Tendência neutra (-0.41% dentro do buffer ±0.80%) |
+| **SOLUSDT** | $73.85 | 🟢 **LONG** | **+0.80%** | `MACRO_BEAR` | `61%` | `+5.8 bps` | Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.80% · Peso: 7.4% · Stop ATR: $70.14 |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
-> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*
+| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
+|:---|:---:|---:|---:|---:|---:|---:|
+| **SOLUSDT** | 🟢 LONG | $71.90 | $73.85 | $73.85 | $70.14 | **`+0.00%`** |
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
