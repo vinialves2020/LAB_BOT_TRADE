@@ -1,25 +1,25 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-02 22:00:53 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-02 22:15:44 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$972.30 USDT** (`-2.77%`)
+- **Patrimonio Liquido Total**: **$972.40 USDT** (`-2.76%`)
 - **Caixa Disponivel**: **$902.58 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$69.72 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$69.82 USDT**
 - **Trades Realizados**: **19** | **Taxa de Acerto (Win Rate)**: **42.1%** | **PnL Realizado**: **$-25.47 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $59,185.10 | ⚪ **CASH** | **-0.37%** | `MACRO_BEAR` | `49%` | `+4.0 bps` | Tendência neutra (-0.37% dentro do buffer ±0.80%) |
-| **ETHUSDT** | $1,658.52 | ⚪ **CASH** | **-0.29%** | `MACRO_BEAR` | `54%` | `+71.2 bps` | Tendência neutra (-0.29% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $71.61 | 🟡 **HOLD LONG** | **+0.69%** | `MACRO_BEAR` | `56%` | `+30.5 bps` | Posição LONG ativa há 33.3h (PnL: -3.03% · Stop ATR: $70.19 · MACRO_BEAR) |
+| **BTCUSDT** | $59,406.93 | ⚪ **CASH** | **-0.36%** | `MACRO_BEAR` | `49%` | `+4.0 bps` | Tendência neutra (-0.36% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,663.37 | ⚪ **CASH** | **-0.28%** | `MACRO_BEAR` | `54%` | `+71.2 bps` | Tendência neutra (-0.28% dentro do buffer ±0.80%) |
+| **SOLUSDT** | $71.71 | 🟡 **HOLD LONG** | **+0.70%** | `MACRO_BEAR` | `56%` | `+30.5 bps` | Posição LONG ativa há 33.5h (PnL: -2.90% · Stop ATR: $70.18 · MACRO_BEAR) |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
 | Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
 |:---|:---:|---:|---:|---:|---:|---:|
-| **SOLUSDT** | 🟢 LONG | $71.90 | $73.85 | $71.61 | $70.19 | **`-3.03%`** |
+| **SOLUSDT** | 🟢 LONG | $71.90 | $73.85 | $71.71 | $70.18 | **`-2.90%`** |
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
