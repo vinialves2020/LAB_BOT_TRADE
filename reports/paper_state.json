@@ -14,7 +14,7 @@
       "entry_price": 73.85,
       "peak_price": 73.93,
       "trough_price": 73.85,
-      "atr_stop_price": 70.122,
+      "atr_stop_price": 70.0945,
       "notional_usdt": 71.9,
       "entry_fee_usdt": 0.0575,
       "opened_at": "2026-12-01T12:45:46.269773+00:00",
