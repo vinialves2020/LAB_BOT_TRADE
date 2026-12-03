@@ -1,30 +1,29 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-03 05:01:04 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-03 05:15:50 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$971.23 USDT** (`-2.88%`)
-- **Caixa Disponivel**: **$902.58 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$68.65 USDT**
-- **Trades Realizados**: **19** | **Taxa de Acerto (Win Rate)**: **42.1%** | **PnL Realizado**: **$-25.47 USDT**
+- **Patrimonio Liquido Total**: **$970.89 USDT** (`-2.91%`)
+- **Caixa Disponivel**: **$970.89 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$0.00 USDT**
+- **Trades Realizados**: **20** | **Taxa de Acerto (Win Rate)**: **40.0%** | **PnL Realizado**: **$-29.12 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $58,650.83 | ⚪ **CASH** | **-0.57%** | `MACRO_BEAR` | `49%` | `+12.1 bps` | Tendência neutra (-0.57% dentro do buffer ±0.80%) |
-| **ETHUSDT** | $1,645.19 | ⚪ **CASH** | **-0.44%** | `MACRO_BEAR` | `55%` | `+25.0 bps` | Tendência neutra (-0.44% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $70.51 | 🟡 **HOLD LONG** | **+0.26%** | `MACRO_BEAR` | `57%` | `-20.4 bps` | Posição LONG ativa há 40.3h (PnL: -4.52% · Stop ATR: $70.30 · MACRO_BEAR) |
+| **BTCUSDT** | $58,563.42 | ⚪ **CASH** | **-0.58%** | `MACRO_BEAR` | `49%` | `+12.1 bps` | Tendência neutra (-0.58% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,642.93 | ⚪ **CASH** | **-0.45%** | `MACRO_BEAR` | `55%` | `+25.0 bps` | Tendência neutra (-0.45% dentro do buffer ±0.80%) |
+| **SOLUSDT** | $70.22 | 🚪 **CLOSE** | **+0.25%** | `MACRO_BEAR` | `57%` | `-20.4 bps` | Chandelier ATR(5.5x) LONG acionado (stop $70.27 · melhor +0.11% · realizou -4.92%) |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
-| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
-|:---|:---:|---:|---:|---:|---:|---:|
-| **SOLUSDT** | 🟢 LONG | $71.90 | $73.85 | $70.51 | $70.30 | **`-4.52%`** |
+> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
 | Ativo | Lado | Abertura | Fechamento | Entrada | Saida | PnL Liquido (%) | PnL (USDT) | Motivo da Saida |
 |:---|:---:|:---|:---|---:|---:|---:|---:|:---|
+| **SOLUSDT** | `LONG` | `2026-12-01T12:45` | `2026-12-03 05:15` | $73.85 | $70.22 | **`-5.07%`** | `$-3.65` | Chandelier ATR(5.5x) LONG acionado (stop $70.27 · melhor +0.11% · realizou -4.92%) |
 | **SOLUSDT** | `SHORT` | `2026-11-19T19:26` | `2026-11-22 11:15` | $73.86 | $70.82 | **`+3.95%`** | `$+4.49` | Chandelier ATR(5.5x) SHORT acionado (stop $70.74 · melhor +11.51% · realizou +4.12%) |
 | **ETHUSDT** | `SHORT` | `2026-11-19T19:26` | `2026-11-21 13:45` | $1,779.62 | $1,702.25 | **`+4.18%`** | `$+5.22` | Chandelier ATR(5.5x) SHORT acionado (stop $1,687.17 · melhor +12.86% · realizou +4.35%) |
 | **BTCUSDT** | `SHORT` | `2026-11-19T19:26` | `2026-11-21 13:45` | $62,822.89 | $60,529.27 | **`+3.49%`** | `$+4.46` | Chandelier ATR(5.5x) SHORT acionado (stop $59,794.50 · melhor +11.45% · realizou +3.65%) |
@@ -34,4 +33,3 @@
 | **ETHUSDT** | `LONG` | `2026-10-29T19:47` | `2026-10-29 20:47` | $2,335.54 | $2,245.80 | **`-4.08%`** | `$-8.92` | Stop Loss técnico acionado (-3.84%) |
 | **BTCUSDT** | `LONG` | `2026-10-29T15:03` | `2026-10-29 20:47` | $81,263.95 | $78,614.96 | **`-3.50%`** | `$-11.48` | Stop Loss técnico acionado (-3.26%) |
 | **SOLUSDT** | `LONG` | `2026-10-29T15:03` | `2026-10-29 19:17` | $101.81 | $100.23 | **`-1.79%`** | `$-2.63` | Stop Loss técnico acionado (-1.55%) |
-| **ETHUSDT** | `LONG` | `2026-10-29T15:03` | `2026-10-29 16:32` | $2,346.68 | $2,357.90 | **`+0.24%`** | `$+0.52` | Trailing Stop acionado (pico +1.03%, realizou +0.48%) |

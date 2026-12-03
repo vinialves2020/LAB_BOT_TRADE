@@ -2,34 +2,33 @@
   "ledger": "paper_1000",
   "engine_version": "V6.0-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 902.5828,
-  "realized_pnl_usdt": -25.474,
-  "closed_trades_count": 19,
+  "cash": 970.894,
+  "realized_pnl_usdt": -29.1203,
+  "closed_trades_count": 20,
   "winning_trades_count": 8,
-  "positions": {
-    "SOLUSDT": {
-      "asset": "SOLUSDT",
-      "side": "LONG",
-      "quantity": 0.973567,
-      "entry_price": 73.85,
-      "peak_price": 73.93,
-      "trough_price": 73.85,
-      "atr_stop_price": 70.2985,
-      "notional_usdt": 71.9,
-      "entry_fee_usdt": 0.0575,
-      "opened_at": "2026-12-01T12:45:46.269773+00:00",
-      "macro_regime": "MACRO_BEAR",
-      "entry_ml_bps": 5.76,
-      "entry_reason": "Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.80% · Peso: 7.4% · Stop ATR: $70.14"
-    }
+  "positions": {},
+  "stopped_sides": {
+    "SOLUSDT": "LONG"
   },
-  "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-11-21T13:45:41.338120+00:00",
-    "SOLUSDT": "2026-11-22T11:15:44.862050+00:00",
+    "SOLUSDT": "2026-12-03T05:15:47.810479+00:00",
     "BTCUSDT": "2026-11-21T13:45:41.338120+00:00"
   },
   "trade_history": [
+    {
+      "asset": "SOLUSDT",
+      "side": "LONG",
+      "opened_at": "2026-12-01T12:45:46.269773+00:00",
+      "closed_at": "2026-12-03 05:15:47 UTC",
+      "entry_price": 73.85,
+      "exit_price": 70.22,
+      "quantity": 0.973567,
+      "gross_pnl_pct": -4.92,
+      "net_pnl_pct": -5.07,
+      "net_pnl_usdt": -3.65,
+      "exit_reason": "Chandelier ATR(5.5x) LONG acionado (stop $70.27 · melhor +0.11% · realizou -4.92%)"
+    },
     {
       "asset": "SOLUSDT",
       "side": "SHORT",
