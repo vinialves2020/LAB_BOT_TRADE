@@ -3,9 +3,19 @@
 Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.
 Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost.
 
-**Última Atualização**: `2026-12-04 04:30:41 UTC` | **Ledger**: `paper_1000`
+**Última Atualização**: `2026-12-04 04:45:41 UTC` | **Ledger**: `paper_1000`
 
 <!-- AUDIT_START -->
+### 🕒 Ciclo `2026-12-04 04:45:41 UTC` | Patrimônio: **$977.64 USDT** (Caixa: `$784.99`)
+
+| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
+|:---|---:|:---:|---:|:---:|---:|---:|:---|
+| **BTCUSDT** | $51,896.43 | 🟠 **HOLD SHORT** | **-4.86%** | `MACRO_BEAR` | `82%` | `+277.5 bps` | Posição SHORT ativa há 22.5h (PnL: +8.20% · Stop ATR: $55,432.28 · MACRO_BEAR) |
+| **ETHUSDT** | $1,581.28 | ⚪ **CASH** | **-2.16%** | `MACRO_BEAR` | `75%` | `+75.4 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **SOLUSDT** | $67.78 | ⚪ **CASH** | **-2.14%** | `MACRO_BEAR` | `79%` | `+136.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+
+---
+
 ### 🕒 Ciclo `2026-12-04 04:30:41 UTC` | Patrimônio: **$977.05 USDT** (Caixa: `$784.99`)
 
 | Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
@@ -353,13 +363,3 @@ Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias
 | **BTCUSDT** | $51,344.82 | 🟠 **HOLD SHORT** | **-3.91%** | `MACRO_BEAR` | `78%` | `+247.9 bps` | Posição SHORT ativa há 13.8h (PnL: +9.17% · Stop ATR: $54,937.06 · MACRO_BEAR) |
 | **ETHUSDT** | $1,570.26 | ⚪ **CASH** | **-2.24%** | `MACRO_BEAR` | `72%` | `+70.4 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
 | **SOLUSDT** | $66.46 | ⚪ **CASH** | **-2.19%** | `MACRO_BEAR` | `75%` | `+90.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-
----
-
-### 🕒 Ciclo `2026-12-03 19:45:41 UTC` | Patrimônio: **$977.90 USDT** (Caixa: `$784.99`)
-
-| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
-|:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $51,812.33 | 🟠 **HOLD SHORT** | **-3.66%** | `MACRO_BEAR` | `77%` | `+204.0 bps` | Posição SHORT ativa há 13.5h (PnL: +8.35% · Stop ATR: $54,963.93 · MACRO_BEAR) |
-| **ETHUSDT** | $1,578.97 | ⚪ **CASH** | **-2.15%** | `MACRO_BEAR` | `72%` | `+93.4 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **SOLUSDT** | $66.64 | ⚪ **CASH** | **-2.09%** | `MACRO_BEAR` | `75%` | `+110.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
