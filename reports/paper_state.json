@@ -2,37 +2,35 @@
   "ledger": "paper_1000",
   "engine_version": "V6.0-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 784.9921,
-  "realized_pnl_usdt": -36.8239,
-  "closed_trades_count": 22,
-  "winning_trades_count": 8,
-  "positions": {
-    "BTCUSDT": {
-      "asset": "BTCUSDT",
-      "side": "SHORT",
-      "quantity": 0.00315,
-      "entry_price": 56530.06,
-      "peak_price": 56530.06,
-      "trough_price": 41491.85,
-      "atr_stop_price": 47691.9305,
-      "notional_usdt": 178.05,
-      "entry_fee_usdt": 0.1424,
-      "opened_at": "2026-12-03T06:15:42.194809+00:00",
-      "macro_regime": "MACRO_BEAR",
-      "entry_ml_bps": 29.54,
-      "entry_reason": "Entrada CTA SHORT 1x [A Favor do Macro] · Spread EMA48/168: -0.80% · Peso: 18.3% · Stop ATR: $59,346.77"
-    }
-  },
+  "cash": 990.5945,
+  "realized_pnl_usdt": -9.4139,
+  "closed_trades_count": 23,
+  "winning_trades_count": 9,
+  "positions": {},
   "stopped_sides": {
     "ETHUSDT": "SHORT",
-    "SOLUSDT": "SHORT"
+    "SOLUSDT": "SHORT",
+    "BTCUSDT": "SHORT"
   },
   "last_exit_times": {
     "ETHUSDT": "2026-12-03T15:30:46.340618+00:00",
     "SOLUSDT": "2026-12-03T15:45:36.773065+00:00",
-    "BTCUSDT": "2026-11-21T13:45:41.338120+00:00"
+    "BTCUSDT": "2026-12-07T05:15:46.377768+00:00"
   },
   "trade_history": [
+    {
+      "asset": "BTCUSDT",
+      "side": "SHORT",
+      "opened_at": "2026-12-03T06:15:42.194809+00:00",
+      "closed_at": "2026-12-07 05:15:46 UTC",
+      "entry_price": 56530.06,
+      "exit_price": 47730.02,
+      "quantity": 0.00315,
+      "gross_pnl_pct": 15.57,
+      "net_pnl_pct": 15.39,
+      "net_pnl_usdt": 27.41,
+      "exit_reason": "Chandelier ATR(5.5x) SHORT acionado (stop $47,709.19 · melhor +26.60% · realizou +15.57%)"
+    },
     {
       "asset": "SOLUSDT",
       "side": "SHORT",
