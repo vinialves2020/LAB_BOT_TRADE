@@ -8,7 +8,6 @@
   "winning_trades_count": 9,
   "positions": {},
   "stopped_sides": {
-    "ETHUSDT": "SHORT",
     "SOLUSDT": "SHORT",
     "BTCUSDT": "SHORT"
   },
