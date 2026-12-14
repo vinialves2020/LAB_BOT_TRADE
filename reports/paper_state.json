@@ -2,11 +2,27 @@
   "ledger": "paper_1000",
   "engine_version": "V6.0-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 990.5945,
+  "cash": 872.7644,
   "realized_pnl_usdt": -9.4139,
   "closed_trades_count": 23,
   "winning_trades_count": 9,
-  "positions": {},
+  "positions": {
+    "ETHUSDT": {
+      "asset": "ETHUSDT",
+      "side": "SHORT",
+      "quantity": 0.08575,
+      "entry_price": 1373.01,
+      "peak_price": 1373.01,
+      "trough_price": 1373.01,
+      "atr_stop_price": 1434.4809,
+      "notional_usdt": 117.74,
+      "entry_fee_usdt": 0.0942,
+      "opened_at": "2026-12-14T23:00:52.029051+00:00",
+      "macro_regime": "MACRO_BEAR",
+      "entry_ml_bps": 74.97,
+      "entry_reason": "Entrada CTA SHORT 1x [A Favor do Macro] · Spread EMA48/168: -0.83% · Peso: 11.9% · Stop ATR: $1,434.48"
+    }
+  },
   "stopped_sides": {
     "SOLUSDT": "SHORT",
     "BTCUSDT": "SHORT"
