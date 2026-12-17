@@ -1,25 +1,25 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-17 02:30:51 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-17 02:45:51 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$989.10 USDT** (`-1.09%`)
+- **Patrimonio Liquido Total**: **$988.83 USDT** (`-1.12%`)
 - **Caixa Disponivel**: **$872.76 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$116.33 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$116.07 USDT**
 - **Trades Realizados**: **23** | **Taxa de Acerto (Win Rate)**: **39.1%** | **PnL Realizado**: **$-9.41 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $44,793.45 | ⚪ **CASH** | **-3.70%** | `MACRO_BEAR` | `61%` | `-11.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **ETHUSDT** | $1,389.41 | 🟠 **HOLD SHORT** | **-3.11%** | `MACRO_BEAR` | `64%` | `+15.1 bps` | Posição SHORT ativa há 51.5h (PnL: -1.19% · Stop ATR: $1,398.77 · MACRO_BEAR) |
-| **SOLUSDT** | $55.21 | ⚪ **CASH** | **-3.37%** | `MACRO_BEAR` | `59%` | `+17.1 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **BTCUSDT** | $44,866.62 | ⚪ **CASH** | **-3.69%** | `MACRO_BEAR` | `61%` | `-11.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **ETHUSDT** | $1,392.54 | 🟠 **HOLD SHORT** | **-3.10%** | `MACRO_BEAR` | `64%` | `+15.1 bps` | Posição SHORT ativa há 51.7h (PnL: -1.42% · Stop ATR: $1,398.94 · MACRO_BEAR) |
+| **SOLUSDT** | $55.31 | ⚪ **CASH** | **-3.36%** | `MACRO_BEAR` | `59%` | `+17.1 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
 | Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
 |:---|:---:|---:|---:|---:|---:|---:|
-| **ETHUSDT** | 🔴 SHORT | $117.74 | $1,373.01 | $1,389.41 | $1,398.77 | **`-1.19%`** |
+| **ETHUSDT** | 🔴 SHORT | $117.74 | $1,373.01 | $1,392.54 | $1,398.94 | **`-1.42%`** |
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
