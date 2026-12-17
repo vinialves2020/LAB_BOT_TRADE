@@ -3,9 +3,19 @@
 Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.
 Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost.
 
-**Última Atualização**: `2026-12-17 20:31:10 UTC` | **Ledger**: `paper_1000`
+**Última Atualização**: `2026-12-17 20:45:51 UTC` | **Ledger**: `paper_1000`
 
 <!-- AUDIT_START -->
+### 🕒 Ciclo `2026-12-17 20:45:51 UTC` | Patrimônio: **$988.16 USDT** (Caixa: `$988.16`)
+
+| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
+|:---|---:|:---:|---:|:---:|---:|---:|:---|
+| **BTCUSDT** | $46,130.98 | ⚪ **CASH** | **-2.25%** | `MACRO_BEAR` | `61%` | `-88.2 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **ETHUSDT** | $1,489.93 | ⚪ **CASH** | **-0.83%** | `MACRO_BEAR` | `66%` | `+9.7 bps` | Tendência neutra (-0.83% dentro do buffer ±0.80%) |
+| **SOLUSDT** | $57.98 | ⚪ **CASH** | **-1.59%** | `MACRO_BEAR` | `60%` | `+25.3 bps` | Tendência neutra (-1.59% dentro do buffer ±0.80%) |
+
+---
+
 ### 🕒 Ciclo `2026-12-17 20:31:10 UTC` | Patrimônio: **$988.16 USDT** (Caixa: `$988.16`)
 
 | Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
@@ -353,13 +363,3 @@ Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias
 | **BTCUSDT** | $45,758.15 | ⚪ **CASH** | **-2.97%** | `MACRO_BEAR` | `60%` | `-97.2 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
 | **ETHUSDT** | $1,434.37 | ⚪ **CASH** | **-2.24%** | `MACRO_BEAR` | `63%` | `+2.6 bps` | Tendência neutra (-2.24% dentro do buffer ±0.80%) |
 | **SOLUSDT** | $57.05 | ⚪ **CASH** | **-2.55%** | `MACRO_BEAR` | `59%` | `-18.7 bps` | Tendência neutra (-2.55% dentro do buffer ±0.80%) |
-
----
-
-### 🕒 Ciclo `2026-12-17 11:45:53 UTC` | Patrimônio: **$988.16 USDT** (Caixa: `$988.16`)
-
-| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
-|:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $45,697.35 | ⚪ **CASH** | **-3.07%** | `MACRO_BEAR` | `60%` | `-77.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **ETHUSDT** | $1,431.07 | ⚪ **CASH** | **-2.37%** | `MACRO_BEAR` | `63%` | `+12.2 bps` | Tendência neutra (-2.37% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $56.94 | ⚪ **CASH** | **-2.66%** | `MACRO_BEAR` | `59%` | `+9.1 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
