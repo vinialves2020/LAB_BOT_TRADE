@@ -1,30 +1,29 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-17 03:30:58 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-17 03:45:51 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$988.58 USDT** (`-1.14%`)
-- **Caixa Disponivel**: **$872.76 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$115.82 USDT**
-- **Trades Realizados**: **23** | **Taxa de Acerto (Win Rate)**: **39.1%** | **PnL Realizado**: **$-9.41 USDT**
+- **Patrimonio Liquido Total**: **$988.16 USDT** (`-1.18%`)
+- **Caixa Disponivel**: **$988.16 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$0.00 USDT**
+- **Trades Realizados**: **24** | **Taxa de Acerto (Win Rate)**: **37.5%** | **PnL Realizado**: **$-11.85 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $44,903.41 | ⚪ **CASH** | **-3.64%** | `MACRO_BEAR` | `61%` | `+4.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **ETHUSDT** | $1,395.44 | 🟠 **HOLD SHORT** | **-3.04%** | `MACRO_BEAR` | `64%` | `+1.2 bps` | Posição SHORT ativa há 52.5h (PnL: -1.63% · Stop ATR: $1,398.68 · MACRO_BEAR) |
-| **SOLUSDT** | $55.34 | ⚪ **CASH** | **-3.32%** | `MACRO_BEAR` | `59%` | `+9.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **BTCUSDT** | $45,139.64 | ⚪ **CASH** | **-3.62%** | `MACRO_BEAR` | `61%` | `+4.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
+| **ETHUSDT** | $1,399.25 | 🚪 **CLOSE** | **-3.03%** | `MACRO_BEAR` | `64%` | `+1.2 bps` | Chandelier ATR(5.5x) SHORT acionado (stop $1,398.68 · melhor +4.59% · realizou -1.91%) |
+| **SOLUSDT** | $55.58 | ⚪ **CASH** | **-3.31%** | `MACRO_BEAR` | `59%` | `+9.8 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
-| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
-|:---|:---:|---:|---:|---:|---:|---:|
-| **ETHUSDT** | 🔴 SHORT | $117.74 | $1,373.01 | $1,395.44 | $1,398.68 | **`-1.63%`** |
+> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
 | Ativo | Lado | Abertura | Fechamento | Entrada | Saida | PnL Liquido (%) | PnL (USDT) | Motivo da Saida |
 |:---|:---:|:---|:---|---:|---:|---:|---:|:---|
+| **ETHUSDT** | `SHORT` | `2026-12-14T23:00` | `2026-12-17 03:45` | $1,373.01 | $1,399.25 | **`-2.07%`** | `$-2.44` | Chandelier ATR(5.5x) SHORT acionado (stop $1,398.68 · melhor +4.59% · realizou -1.91%) |
 | **BTCUSDT** | `SHORT` | `2026-12-03T06:15` | `2026-12-07 05:15` | $56,530.06 | $47,730.02 | **`+15.39%`** | `$+27.41` | Chandelier ATR(5.5x) SHORT acionado (stop $47,709.19 · melhor +26.60% · realizou +15.57%) |
 | **SOLUSDT** | `SHORT` | `2026-12-03T10:00` | `2026-12-03 15:45` | $65.34 | $67.49 | **`-3.45%`** | `$-5.19` | Chandelier ATR(5.5x) SHORT acionado (stop $67.43 · melhor +3.78% · realizou -3.29%) |
 | **ETHUSDT** | `SHORT` | `2026-12-03T07:30` | `2026-12-03 15:30` | $1,578.16 | $1,597.86 | **`-1.41%`** | `$-2.52` | Chandelier ATR(5.5x) SHORT acionado (stop $1,595.26 · melhor +5.55% · realizou -1.25%) |
@@ -34,4 +33,3 @@
 | **BTCUSDT** | `SHORT` | `2026-11-19T19:26` | `2026-11-21 13:45` | $62,822.89 | $60,529.27 | **`+3.49%`** | `$+4.46` | Chandelier ATR(5.5x) SHORT acionado (stop $59,794.50 · melhor +11.45% · realizou +3.65%) |
 | **ETHUSDT** | `LONG` | `2026-11-02T05:02` | `2026-11-02 17:03` | $2,293.39 | $2,270.16 | **`-1.25%`** | `$-1.80` | Alvo temporal de 12h concluído (-1.01%) |
 | **BTCUSDT** | `LONG` | `2026-11-02T05:02` | `2026-11-02 17:03` | $78,432.75 | $77,507.36 | **`-1.42%`** | `$-3.05` | Alvo temporal de 12h concluído (-1.18%) |
-| **SOLUSDT** | `LONG` | `2026-11-02T04:02` | `2026-11-02 07:47` | $95.63 | $94.29 | **`-1.64%`** | `$-5.25` | Stop Loss técnico acionado (-1.40%) |
