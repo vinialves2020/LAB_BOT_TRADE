@@ -9,8 +9,7 @@
   "positions": {},
   "stopped_sides": {
     "SOLUSDT": "SHORT",
-    "BTCUSDT": "SHORT",
-    "ETHUSDT": "SHORT"
+    "BTCUSDT": "SHORT"
   },
   "last_exit_times": {
     "ETHUSDT": "2026-12-17T03:45:48.534623+00:00",
