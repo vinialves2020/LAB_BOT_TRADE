@@ -3,9 +3,19 @@
 Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.
 Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost.
 
-**Última Atualização**: `2026-12-19 00:45:51 UTC` | **Ledger**: `paper_1000`
+**Última Atualização**: `2026-12-19 01:01:05 UTC` | **Ledger**: `paper_1000`
 
 <!-- AUDIT_START -->
+### 🕒 Ciclo `2026-12-19 01:01:05 UTC` | Patrimônio: **$988.95 USDT** (Caixa: `$916.89`)
+
+| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
+|:---|---:|:---:|---:|:---:|---:|---:|:---|
+| **BTCUSDT** | $46,411.44 | ⚪ **CASH** | **-1.38%** | `MACRO_BEAR` | `61%` | `-4.7 bps` | Tendência neutra (-1.38% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,549.19 | 🟡 **HOLD LONG** | **+1.35%** | `MACRO_BEAR` | `73%` | `+18.1 bps` | Posição LONG ativa há 3.0h (PnL: +1.18% · Stop ATR: $1,446.54 · MACRO_BEAR) |
+| **SOLUSDT** | $59.12 | ⚪ **CASH** | **-0.56%** | `MACRO_BEAR` | `64%` | `+68.7 bps` | Tendência neutra (-0.56% dentro do buffer ±0.80%) |
+
+---
+
 ### 🕒 Ciclo `2026-12-19 00:45:51 UTC` | Patrimônio: **$988.61 USDT** (Caixa: `$916.89`)
 
 | Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
@@ -353,13 +363,3 @@ Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias
 | **BTCUSDT** | $45,277.20 | ⚪ **CASH** | **-2.03%** | `MACRO_BEAR` | `61%` | `-2.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
 | **ETHUSDT** | $1,494.37 | ⚪ **CASH** | **+0.11%** | `MACRO_BEAR` | `71%` | `+39.5 bps` | Tendência neutra (+0.11% dentro do buffer ±0.80%) |
 | **SOLUSDT** | $56.26 | ⚪ **CASH** | **-1.53%** | `MACRO_BEAR` | `60%` | `+50.3 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-
----
-
-### 🕒 Ciclo `2026-12-18 15:45:53 UTC` | Patrimônio: **$988.16 USDT** (Caixa: `$988.16`)
-
-| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
-|:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $44,998.77 | ⚪ **CASH** | **-2.10%** | `MACRO_BEAR` | `60%` | `-4.3 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
-| **ETHUSDT** | $1,476.63 | ⚪ **CASH** | **-0.05%** | `MACRO_BEAR` | `69%` | `-23.2 bps` | Tendência neutra (-0.05% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $55.95 | ⚪ **CASH** | **-1.58%** | `MACRO_BEAR` | `60%` | `-25.7 bps` | Bloqueio anti-whipsaw pós-Stop (SHORT); aguardando reset de tendência |
