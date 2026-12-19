@@ -2,7 +2,7 @@
   "ledger": "paper_1000",
   "engine_version": "V6.0-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 916.8943,
+  "cash": 837.3872,
   "realized_pnl_usdt": -11.8507,
   "closed_trades_count": 24,
   "winning_trades_count": 9,
@@ -14,13 +14,28 @@
       "entry_price": 1531.07,
       "peak_price": 1584.4,
       "trough_price": 1531.07,
-      "atr_stop_price": 1479.3309,
+      "atr_stop_price": 1480.1758,
       "notional_usdt": 71.21,
       "entry_fee_usdt": 0.057,
       "opened_at": "2026-12-18T22:00:55.674198+00:00",
       "macro_regime": "MACRO_BEAR",
       "entry_ml_bps": 37.01,
       "entry_reason": "Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.92% · Peso: 7.2% · Stop ATR: $1,430.50"
+    },
+    "SOLUSDT": {
+      "asset": "SOLUSDT",
+      "side": "LONG",
+      "quantity": 1.323177,
+      "entry_price": 60.04,
+      "peak_price": 60.04,
+      "trough_price": 60.04,
+      "atr_stop_price": 56.3665,
+      "notional_usdt": 79.44,
+      "entry_fee_usdt": 0.0636,
+      "opened_at": "2026-12-19T11:00:51.275396+00:00",
+      "macro_regime": "MACRO_BEAR",
+      "entry_ml_bps": 23.41,
+      "entry_reason": "Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.88% · Peso: 8.0% · Stop ATR: $56.37"
     }
   },
   "stopped_sides": {
