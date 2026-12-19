@@ -14,7 +14,7 @@
       "entry_price": 1531.07,
       "peak_price": 1584.4,
       "trough_price": 1531.07,
-      "atr_stop_price": 1479.719,
+      "atr_stop_price": 1480.3117,
       "notional_usdt": 71.21,
       "entry_fee_usdt": 0.057,
       "opened_at": "2026-12-18T22:00:55.674198+00:00",
@@ -27,9 +27,9 @@
       "side": "LONG",
       "quantity": 1.323177,
       "entry_price": 60.04,
-      "peak_price": 60.29,
+      "peak_price": 60.45,
       "trough_price": 60.04,
-      "atr_stop_price": 56.5867,
+      "atr_stop_price": 56.7627,
       "notional_usdt": 79.44,
       "entry_fee_usdt": 0.0636,
       "opened_at": "2026-12-19T11:00:51.275396+00:00",
@@ -38,9 +38,7 @@
       "entry_reason": "Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.88% · Peso: 8.0% · Stop ATR: $56.37"
     }
   },
-  "stopped_sides": {
-    "BTCUSDT": "SHORT"
-  },
+  "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-12-17T03:45:48.534623+00:00",
     "SOLUSDT": "2026-12-03T15:45:36.773065+00:00",
