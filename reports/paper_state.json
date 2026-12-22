@@ -7,9 +7,7 @@
   "closed_trades_count": 27,
   "winning_trades_count": 9,
   "positions": {},
-  "stopped_sides": {
-    "BTCUSDT": "SHORT"
-  },
+  "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-12-21T11:15:41.075824+00:00",
     "SOLUSDT": "2026-12-21T11:30:58.090571+00:00",
