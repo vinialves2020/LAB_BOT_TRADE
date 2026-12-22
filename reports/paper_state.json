@@ -14,7 +14,7 @@
       "entry_price": 44906.56,
       "peak_price": 44906.56,
       "trough_price": 44727.87,
-      "atr_stop_price": 46846.017,
+      "atr_stop_price": 46799.0111,
       "notional_usdt": 158.31,
       "entry_fee_usdt": 0.1266,
       "opened_at": "2026-12-22T01:00:56.448428+00:00",
@@ -23,9 +23,7 @@
       "entry_reason": "Entrada CTA SHORT 1x [A Favor do Macro] · Spread EMA48/168: -0.82% · Peso: 16.1% · Stop ATR: $46,825.10"
     }
   },
-  "stopped_sides": {
-    "ETHUSDT": "LONG"
-  },
+  "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-12-21T11:15:41.075824+00:00",
     "SOLUSDT": "2026-12-21T11:30:58.090571+00:00",
