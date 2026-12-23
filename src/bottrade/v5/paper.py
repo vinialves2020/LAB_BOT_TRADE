@@ -4,8 +4,9 @@ import contextlib
 import json
 import math
 import os
+from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -26,10 +27,12 @@ from bottrade.v5.config import V5Config
 
 # Parâmetros Institucionais V6.0 (Regime-Weighted TSMOM CTA Long/Short 1x)
 # Validados em 5,5 anos (2021-2026: +144.1%, MaxDD -13.4%, Sharpe +1.15, todos os anos positivos)
+V6_ENGINE_VERSION = "V6.0-CTA-LS1x"
 V6_PERP_FEE_RT_BPS = 16.0  # 10 bps Binance Futures Taker RT + 6 bps slippage conservador
 V6_EMA_FAST = 48  # Tendência 2 dias (48h)
 V6_EMA_SLOW = 168  # Tendência 7 dias (168h)
 V6_EMA_MACRO = 720  # Regime macro 30 dias (720h)
+V6_WARMUP_HOURS = 1500  # >2x EMA_720h para reduzir viés residual de inicialização
 V6_TREND_BUFFER = 0.008  # Histerese de 0.80% para eliminar ruído lateral
 V6_FLAT_BUFFER = 0.0024  # Zona neutra (0.30 * buffer) para saída limpa
 V6_ATR_WINDOW = 72  # ATR de 72h para Chandelier Trailing Stop
@@ -38,6 +41,12 @@ V6_HARD_STOP_PCT = 0.10  # Trava catastrófica máxima de -10% no ativo (~ -3.3%
 V6_TARGET_ANN_VOL = 0.30  # Alvo de volatilidade anualizada da carteira (30% a.a. / 1x sem alavancagem)
 V6_COUNTER_TREND_SCALE = 0.45  # Peso reduzido (45%) quando contra o regime macro de 30 dias
 V6_MAX_ASSET_WEIGHT = 0.33  # Limite máximo de 33% do patrimônio por ativo (1x)
+V6_STOP_LOCK_COOLDOWN_HOURS = 36.0  # Expiração temporal do bloqueio anti-whipsaw pós-Stop
+V6_ML_IC_LOOKBACK_DAYS = 30  # Janela rolling OOS (dias) para governança do ensemble ONNX
+V6_ML_IC_MIN_SAMPLES = 120  # Mínimo de amostras horárias (~5 dias) para habilitar ml_tilt
+V6_ML_MIN_SPEARMAN_IC = 0.02  # Piso mínimo de Spearman IC OOS para ativar ml_tilt
+V6_ML_MAX_MODEL_AGE_DAYS = 180  # Idade máxima do artefato ONNX quando metadata.json existir
+V6_LEGACY_CUTOFF_DATE = "2026-11-19"  # Corte de transição V5 legado -> V6.0 CTA
 
 
 @dataclass
@@ -66,6 +75,7 @@ class PaperSignal:
     ann_vol_pct: float = 0.0
     atr_stop_price: float = 0.0
     target_weight_pct: float = 0.0
+    ml_ic_30d: float | None = None
     filters: dict[str, bool] = field(default_factory=dict)
 
 
@@ -94,11 +104,34 @@ class PaperTradingV5:
         chat_id = os.environ.get("TELEGRAM_CHAT_ID") or app_config.runtime.telegram_chat_id
         self.alerter = TelegramAlerter(token or "", chat_id or "")
 
+    @staticmethod
+    def _is_v6_trade(trade: dict[str, Any]) -> bool:
+        engine_ver = str(trade.get("engine_version", ""))
+        if engine_ver:
+            return engine_ver.startswith("V6")
+        opened_at = str(trade.get("opened_at", ""))
+        return "side" in trade and opened_at >= V6_LEGACY_CUTOFF_DATE
+
+    @classmethod
+    def _seed_v6_counters(cls, state: dict[str, Any]) -> None:
+        """Inicializa contadores segregados da era V6 a partir do histórico quando ausentes."""
+        if "v6_closed_trades_count" in state:
+            return
+        history = state.get("trade_history", [])
+        v6_trades = [t for t in history if isinstance(t, dict) and cls._is_v6_trade(t)]
+        state["v6_closed_trades_count"] = len(v6_trades)
+        state["v6_winning_trades_count"] = sum(
+            1 for t in v6_trades if float(t.get("net_pnl_usdt", 0.0)) > 0.0
+        )
+        state["v6_realized_pnl_usdt"] = round(
+            sum(float(t.get("net_pnl_usdt", 0.0)) for t in v6_trades), 4
+        )
+
     def _load_portfolio_state(self) -> dict[str, Any]:
         """Carrega o estado persistente da carteira (compatível com execução stateless no GitHub Actions)."""
         default_state: dict[str, Any] = {
             "ledger": self.ledger_name,
-            "engine_version": "V6.0-CTA-LS1x",
+            "engine_version": V6_ENGINE_VERSION,
             "initial_cash": 1000.0,
             "cash": 1000.0,
             "realized_pnl_usdt": 0.0,
@@ -115,7 +148,8 @@ class PaperTradingV5:
                 if isinstance(loaded, dict):
                     default_state.update(loaded)
         default_state.setdefault("stopped_sides", {})
-        default_state["engine_version"] = "V6.0-CTA-LS1x"
+        default_state["engine_version"] = V6_ENGINE_VERSION
+        self._seed_v6_counters(default_state)
         return default_state
 
     def _save_portfolio_state(self, state: dict[str, Any]) -> None:
@@ -131,18 +165,35 @@ class PaperTradingV5:
                 session.commit()
 
     def _fetch_market_frames(self, live: bool = True) -> dict[str, pd.DataFrame]:
-        """Obtém os últimos 1.000 candles horários (41,6 dias) de BTC, ETH e SOL para aquecer EMA 720h."""
+        """Obtém >= 1.500 candles horários (62,5 dias) de BTC, ETH e SOL para aquecer EMA 720h."""
         market: dict[str, pd.DataFrame] = {}
         if live:
+            now = utc_now()
+            start = now - timedelta(hours=V6_WARMUP_HOURS)
             try:
                 for asset in Asset:
-                    df = self.binance_client.fetch_recent_klines(asset.value, limit=1000, interval="1h")
+                    try:
+                        df = self.binance_client.fetch_klines_rest(
+                            asset.value, start=start, end=now, interval="1h"
+                        )
+                        if df.empty or len(df) < 800:
+                            df = self.binance_client.fetch_recent_klines(
+                                asset.value, limit=1000, interval="1h"
+                            )
+                    except Exception:
+                        df = self.binance_client.fetch_recent_klines(
+                            asset.value, limit=1000, interval="1h"
+                        )
                     market[asset.value] = df
                 return market
             except Exception:
                 pass
         for asset in Asset:
-            market[asset.value] = load_raw_market(self.app_config.project.data_dir, asset, "1h").tail(1000).reset_index(drop=True)
+            market[asset.value] = (
+                load_raw_market(self.app_config.project.data_dir, asset, "1h")
+                .tail(V6_WARMUP_HOURS)
+                .reset_index(drop=True)
+            )
         return market
 
     def _ensure_models_trained(self, market: dict[str, pd.DataFrame]) -> None:
@@ -221,20 +272,186 @@ class PaperTradingV5:
         return max(0.0, notional * (1.0 + gross))
 
     @staticmethod
+    def _parse_utc_timestamp(raw: Any) -> datetime | None:
+        if not raw:
+            return None
+        text = str(raw).strip()
+        with contextlib.suppress(Exception):
+            if text.endswith(" UTC"):
+                return datetime.strptime(text, "%Y-%m-%d %H:%M:%S UTC").replace(tzinfo=UTC)
+            if text.endswith("Z"):
+                text = text[:-1] + "+00:00"
+            dt = datetime.fromisoformat(text)
+            return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
+        return None
+
+    @staticmethod
+    def _spearman_corr(xs: list[float], ys: list[float]) -> float | None:
+        if len(xs) < 3 or len(xs) != len(ys):
+            return None
+        rx = pd.Series(xs, dtype=float).rank(method="average").to_numpy(dtype=float)
+        ry = pd.Series(ys, dtype=float).rank(method="average").to_numpy(dtype=float)
+        if float(np.std(rx)) <= 0.0 or float(np.std(ry)) <= 0.0:
+            return 0.0
+        corr = float(np.corrcoef(rx, ry)[0, 1])
+        return corr if np.isfinite(corr) else None
+
+    @classmethod
+    def _resolve_stop_lock(
+        cls,
+        *,
+        asset_name: str,
+        stopped_sides: dict[str, Any],
+        last_exits: dict[str, str],
+        raw_dir: str | None,
+        closed_close: float,
+        ema_168: float,
+        now_utc: datetime,
+    ) -> tuple[str | None, float]:
+        """Resolve o estado de bloqueio anti-whipsaw com expiração temporal e reset estrutural."""
+        raw_entry = stopped_sides.get(asset_name)
+        if raw_entry is None:
+            return None, 0.0
+
+        locked_side: str | None = None
+        locked_at: datetime | None = None
+        if isinstance(raw_entry, dict):
+            side_val = str(raw_entry.get("side", "")).upper()
+            locked_side = side_val if side_val in ("LONG", "SHORT") else None
+            locked_at = cls._parse_utc_timestamp(raw_entry.get("locked_at"))
+        elif isinstance(raw_entry, str):
+            side_val = raw_entry.upper()
+            locked_side = side_val if side_val in ("LONG", "SHORT") else None
+            locked_at = cls._parse_utc_timestamp(last_exits.get(asset_name))
+
+        if locked_side is None or locked_at is None:
+            stopped_sides.pop(asset_name, None)
+            return None, 0.0
+
+        elapsed_hours = max(0.0, (now_utc - locked_at).total_seconds() / 3600.0)
+        trend_reset = raw_dir is not None and raw_dir != locked_side
+        cooldown_expired = elapsed_hours >= V6_STOP_LOCK_COOLDOWN_HOURS
+        structural_reset = elapsed_hours >= 6.0 and (
+            (locked_side == "SHORT" and closed_close > ema_168)
+            or (locked_side == "LONG" and closed_close < ema_168)
+        )
+
+        if trend_reset or cooldown_expired or structural_reset:
+            stopped_sides.pop(asset_name, None)
+            return None, 0.0
+
+        # Normaliza formato legado em estado persistido
+        stopped_sides[asset_name] = {
+            "side": locked_side,
+            "locked_at": locked_at.isoformat(),
+        }
+        remaining_hours = max(0.0, V6_STOP_LOCK_COOLDOWN_HOURS - elapsed_hours)
+        return locked_side, remaining_hours
+
+    def _evaluate_ml_health(self, now_utc: datetime) -> dict[str, dict[str, Any]]:
+        """Circuit breaker OOS (rolling 30d Spearman IC e staleness) para governança do ml_tilt."""
+        decisions_path = self.state_path.parent / "decisions.jsonl"
+        cutoff = now_utc - timedelta(days=V6_ML_IC_LOOKBACK_DAYS)
+        hourly_obs: dict[str, dict[datetime, tuple[datetime, float, float]]] = defaultdict(dict)
+
+        if decisions_path.exists():
+            with contextlib.suppress(Exception), open(decisions_path, encoding="utf-8") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    with contextlib.suppress(Exception):
+                        rec = json.loads(line)
+                        dt = self._parse_utc_timestamp(rec.get("timestamp"))
+                        if dt is None or dt < cutoff or dt > now_utc:
+                            continue
+                        hour_key = dt.replace(minute=0, second=0, microsecond=0)
+                        for sig in rec.get("signals", []):
+                            asset_name = str(sig.get("asset", ""))
+                            if not asset_name or hour_key in hourly_obs[asset_name]:
+                                continue
+                            price = float(sig.get("price", 0.0))
+                            pred = float(sig.get("pred_mean_bps", 0.0))
+                            if price > 0.0 and np.isfinite(pred):
+                                hourly_obs[asset_name][hour_key] = (dt, price, pred)
+
+        horizon_hours = int(self.v5_config.max_holding_hours)
+        health: dict[str, dict[str, Any]] = {}
+        for asset in (Asset.BTCUSDT, Asset.ETHUSDT, Asset.SOLUSDT):
+            asset_name = asset.value
+            stale = False
+            meta_path = Path(f"artifacts/v5/champion/{asset_name}/metadata.json")
+            if meta_path.exists():
+                with contextlib.suppress(Exception):
+                    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                    trained_until = self._parse_utc_timestamp(meta.get("trained_until"))
+                    if trained_until is not None and (now_utc - trained_until).days > V6_ML_MAX_MODEL_AGE_DAYS:
+                        stale = True
+
+            obs_map = hourly_obs.get(asset_name, {})
+            preds: list[float] = []
+            reals: list[float] = []
+            for h_key, (dt, p0, pred_bps) in sorted(obs_map.items()):
+                target_key = h_key + timedelta(hours=horizon_hours)
+                fut = obs_map.get(target_key)
+                if fut is None:
+                    continue
+                fut_dt, p_fut, _ = fut
+                if abs((fut_dt - (dt + timedelta(hours=horizon_hours))).total_seconds()) > 2700:
+                    continue
+                preds.append(pred_bps)
+                reals.append((p_fut / p0 - 1.0) * 10_000.0)
+
+            n_samples = len(preds)
+            ic = self._spearman_corr(preds, reals) if n_samples >= 3 else None
+            bias_bps = float(np.mean(preds) - np.mean(reals)) if n_samples > 0 else None
+
+            if stale:
+                tilt_enabled, reason = False, "model_stale"
+            elif n_samples < V6_ML_IC_MIN_SAMPLES:
+                tilt_enabled, reason = False, "insufficient_oos_samples"
+            elif ic is None or ic < V6_ML_MIN_SPEARMAN_IC:
+                tilt_enabled, reason = False, "negative_or_weak_ic"
+            else:
+                tilt_enabled, reason = True, "ok"
+
+            health[asset_name] = {
+                "tilt_enabled": tilt_enabled,
+                "spearman_ic": round(ic, 4) if ic is not None else None,
+                "bias_bps": round(bias_bps, 2) if bias_bps is not None else None,
+                "n_samples": n_samples,
+                "reason": reason,
+            }
+
+        return health
+
+    @staticmethod
     def _compute_cta_indicators(df: pd.DataFrame) -> dict[str, float]:
-        """Calcula indicadores institucionais CTA (EMA 48/168/720, ATR 72h e Volatilidade Anualizada 168h)."""
-        close = df["close"].astype(float)
-        high = df["high"].astype(float)
-        low = df["low"].astype(float)
+        """Calcula indicadores institucionais CTA (EMA 48/168/720, ATR 72h e Vol 168h) apenas em candles fechados.
+
+        O último preço live (`close`) é preservado separadamente para marcação a mercado,
+        checagem de stop e execução simulada — sem contaminar EMAs/ATR com barra em formação.
+        """
+        live_close = float(df["close"].astype(float).iloc[-1])
+        if "is_closed" in df.columns:
+            closed_df = df[df["is_closed"].astype(bool)]
+            if closed_df.empty:
+                closed_df = df
+        else:
+            closed_df = df
+
+        close = closed_df["close"].astype(float)
+        high = closed_df["high"].astype(float)
+        low = closed_df["low"].astype(float)
+        closed_close = float(close.iloc[-1])
 
         tr = pd.concat(
             [(high - low), (high - close.shift(1)).abs(), (low - close.shift(1)).abs()],
             axis=1,
         ).max(axis=1)
         atr_72 = float(tr.rolling(V6_ATR_WINDOW).mean().iloc[-1])
-        cur = float(close.iloc[-1])
         if not np.isfinite(atr_72) or atr_72 <= 0:
-            atr_72 = cur * 0.015
+            atr_72 = closed_close * 0.015
 
         vol_168 = float(close.pct_change().rolling(168).std().iloc[-1])
         if not np.isfinite(vol_168) or vol_168 <= 0:
@@ -247,7 +464,8 @@ class PaperTradingV5:
         trend_spread = (ema_48 / ema_168 - 1.0) if ema_168 > 0 else 0.0
 
         return {
-            "close": cur,
+            "close": live_close,
+            "closed_close": closed_close,
             "ema_48": ema_48,
             "ema_168": ema_168,
             "ema_720": ema_720,
@@ -278,9 +496,10 @@ class PaperTradingV5:
         state = self._load_portfolio_state()
         cash = float(state.get("cash", 1000.0))
         positions_state: dict[str, dict[str, Any]] = state.setdefault("positions", {})
-        stopped_sides: dict[str, str] = state.setdefault("stopped_sides", {})
+        stopped_sides: dict[str, Any] = state.setdefault("stopped_sides", {})
         last_exits: dict[str, str] = state.setdefault("last_exit_times", {})
         trade_history: list[dict[str, Any]] = state.setdefault("trade_history", [])
+        ml_health_map = self._evaluate_ml_health(now_utc)
 
         btc_features = build_features(asset=Asset.BTCUSDT, market=market, intrahour=None, config=v4_compat)
         btc_latest = btc_features.iloc[-1]
@@ -300,6 +519,7 @@ class PaperTradingV5:
             df_asset = market[asset.value]
             cta = self._compute_cta_indicators(df_asset)
             curr_price = cta["close"]
+            closed_close = cta["closed_close"]
             ema_168 = cta["ema_168"]
             ema_720 = cta["ema_720"]
             atr_72 = cta["atr_72"]
@@ -335,23 +555,34 @@ class PaperTradingV5:
             cvd_24h = float(latest_row.get("cvd_ratio_24h", 0.0))
             flow_bps = (cvd_24h * 120.0) + (cvd_6h * 80.0) + (btc_cvd_24h * 60.0)
 
-            # 1. Direção de Tendência Institucional TSMOM (EMA 48h vs EMA 168h com histerese de 0.80%)
+            ml_health = ml_health_map.get(asset.value, {})
+            ml_tilt_active = bool(ml_health.get("tilt_enabled", False))
+            ml_ic_30d: float | None = ml_health.get("spearman_ic")
+
+            # 1. Direção de Tendência Institucional TSMOM (apenas sobre candles horários fechados)
             macro_bull = ema_168 >= ema_720
             macro_regime = "MACRO_BULL" if macro_bull else "MACRO_BEAR"
 
             raw_dir: str | None = None
-            if trend_spread > V6_TREND_BUFFER and curr_price > ema_168:
+            if trend_spread > V6_TREND_BUFFER and closed_close > ema_168:
                 raw_dir = "LONG"
-            elif trend_spread < -V6_TREND_BUFFER and curr_price < ema_168:
+            elif trend_spread < -V6_TREND_BUFFER and closed_close < ema_168:
                 raw_dir = "SHORT"
             elif abs(trend_spread) <= V6_FLAT_BUFFER:
                 raw_dir = "FLAT"
 
-            # Limpar bloqueio pós-Stop somente quando a tendência realmente neutralizar ou inverter
-            if asset.value in stopped_sides and raw_dir is not None and raw_dir != stopped_sides[asset.value]:
-                stopped_sides.pop(asset.value, None)
-
-            stop_locked = stopped_sides.get(asset.value) == raw_dir if raw_dir in ("LONG", "SHORT") else False
+            # Resolver bloqueio pós-Stop com expiração temporal (36h) e reset estrutural via EMA168
+            locked_side, remaining_lock_hours = self._resolve_stop_lock(
+                asset_name=asset.value,
+                stopped_sides=stopped_sides,
+                last_exits=last_exits,
+                raw_dir=raw_dir,
+                closed_close=closed_close,
+                ema_168=ema_168,
+                now_utc=now_utc,
+            )
+            stop_locked_persisted = locked_side is not None
+            entry_blocked_by_stop = locked_side is not None and raw_dir == locked_side
 
             pos_info = positions_state.get(asset.value)
             has_pos = pos_info is not None and float(pos_info.get("quantity", 0.0)) > 0.0
@@ -368,9 +599,7 @@ class PaperTradingV5:
                 entry_p = float(pos_info["entry_price"])
                 gross = self._position_gross_return(pos_info, curr_price)
 
-                opened_dt = now_utc
-                with contextlib.suppress(Exception):
-                    opened_dt = datetime.fromisoformat(str(pos_info.get("opened_at", now_utc.isoformat())))
+                opened_dt = self._parse_utc_timestamp(pos_info.get("opened_at")) or now_utc
                 held_hours = max(0.0, (now_utc - opened_dt).total_seconds() / 3600.0)
 
                 if pos_side == "LONG":
@@ -445,12 +674,16 @@ class PaperTradingV5:
 
                     state["realized_pnl_usdt"] = round(float(state.get("realized_pnl_usdt", 0.0)) + net_pnl_usdt, 4)
                     state["closed_trades_count"] = int(state.get("closed_trades_count", 0)) + 1
+                    state["v6_realized_pnl_usdt"] = round(float(state.get("v6_realized_pnl_usdt", 0.0)) + net_pnl_usdt, 4)
+                    state["v6_closed_trades_count"] = int(state.get("v6_closed_trades_count", 0)) + 1
                     if net_pnl_usdt > 0:
                         state["winning_trades_count"] = int(state.get("winning_trades_count", 0)) + 1
+                        state["v6_winning_trades_count"] = int(state.get("v6_winning_trades_count", 0)) + 1
 
                     trade_record = {
                         "asset": asset.value,
                         "side": pos_side,
+                        "engine_version": V6_ENGINE_VERSION,
                         "opened_at": pos_info.get("opened_at", ""),
                         "closed_at": now_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
                         "entry_price": round(entry_p, 4),
@@ -465,8 +698,14 @@ class PaperTradingV5:
                     state["trade_history"] = trade_history[:50]
                     last_exits[asset.value] = now_utc.isoformat()
                     if is_stop_exit:
-                        stopped_sides[asset.value] = pos_side
-                        stop_locked = True
+                        stopped_sides[asset.value] = {
+                            "side": pos_side,
+                            "locked_at": now_utc.isoformat(),
+                        }
+                        locked_side = pos_side
+                        remaining_lock_hours = V6_STOP_LOCK_COOLDOWN_HOURS
+                        stop_locked_persisted = True
+                        entry_blocked_by_stop = raw_dir == pos_side
                     positions_state.pop(asset.value, None)
                     has_pos = False
                     closed_this_cycle = True
@@ -480,13 +719,13 @@ class PaperTradingV5:
                     )
 
             # 3. Nova Entrada Institucional (Permite reversão imediata se fechou por Flip para lado oposto)
-            if not has_pos and raw_dir in ("LONG", "SHORT") and not stop_locked:
+            if not has_pos and raw_dir in ("LONG", "SHORT") and not entry_blocked_by_stop:
                 is_aligned = (raw_dir == "LONG" and macro_bull) or (raw_dir == "SHORT" and not macro_bull)
                 regime_scale = 1.0 if is_aligned else V6_COUNTER_TREND_SCALE
 
-                # ML Conviction Tilt (XGBoost 5x ONNX ajusta tamanho em ±15% sem travar a tendência macro)
+                # ML Conviction Tilt somente se circuit breaker OOS (Spearman IC 30d + staleness) estiver saudável
                 ml_tilt = 1.0
-                if pred_std_bps <= 20.0:
+                if ml_tilt_active and pred_std_bps <= 20.0:
                     if (raw_dir == "LONG" and pred_mean_bps >= 15.0) or (raw_dir == "SHORT" and pred_mean_bps <= -15.0):
                         ml_tilt = 1.15
                     elif (raw_dir == "LONG" and pred_mean_bps <= -35.0) or (raw_dir == "SHORT" and pred_mean_bps >= 35.0):
@@ -563,13 +802,17 @@ class PaperTradingV5:
                         "opened_at": now_utc.isoformat(),
                         "macro_regime": macro_regime,
                         "entry_ml_bps": round(pred_mean_bps, 2),
+                        "entry_ml_tilt": ml_tilt,
                         "entry_reason": entry_reason,
                     }
                     signal_label = raw_dir
                     reason = entry_reason
-            elif not has_pos and not closed_this_cycle and stop_locked:
+            elif not has_pos and not closed_this_cycle and entry_blocked_by_stop:
                 signal_label = "CASH"
-                reason = f"Bloqueio anti-whipsaw pós-Stop ({stopped_sides.get(asset.value)}); aguardando reset de tendência"
+                reason = (
+                    f"Bloqueio anti-whipsaw pós-Stop ({locked_side} · "
+                    f"restam {remaining_lock_hours:.1f}h ou reset EMA168)"
+                )
 
             signals.append(
                 PaperSignal(
@@ -597,10 +840,12 @@ class PaperTradingV5:
                     ann_vol_pct=ann_vol * 100.0,
                     atr_stop_price=atr_stop_price,
                     target_weight_pct=target_weight_pct,
+                    ml_ic_30d=ml_ic_30d,
                     filters={
-                        "stop_locked": bool(stop_locked),
+                        "stop_locked": bool(stop_locked_persisted),
                         "macro_bear": not macro_bull,
                         "neutral_zone": raw_dir is None or raw_dir == "FLAT",
+                        "ml_tilt_active": ml_tilt_active,
                     },
                 )
             )
@@ -624,6 +869,11 @@ class PaperTradingV5:
         realized_pnl = float(state.get("realized_pnl_usdt", 0.0))
         win_rate = (win_count / closed_count * 100.0) if closed_count > 0 else 0.0
 
+        v6_closed = int(state.get("v6_closed_trades_count", 0))
+        v6_wins = int(state.get("v6_winning_trades_count", 0))
+        v6_pnl = float(state.get("v6_realized_pnl_usdt", 0.0))
+        v6_wr = (v6_wins / v6_closed * 100.0) if v6_closed > 0 else 0.0
+
         now_str = utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
         price_map = {s.asset: s.current_price for s in signals}
         pos_value = sum(
@@ -642,9 +892,10 @@ class PaperTradingV5:
             f"  Patrimonio Liquido Total: ${total_equity:,.2f} USDT ({pnl_pct:+.2f}%)",
             f"  Caixa Disponivel:        ${cash:,.2f} USDT",
             f"  Margem em Posicoes (1x): ${pos_value:,.2f} USDT",
-            f"  Trades Fechados:         {closed_count} (Win Rate: {win_rate:.1f}% | PnL Realizado: ${realized_pnl:+.2f})",
+            f"  Motor V6.0 (desde 19/11): {v6_closed} trades (Win Rate: {v6_wr:.1f}% | PnL: ${v6_pnl:+.2f})",
+            f"  Ledger Total (V5+V6):     {closed_count} trades (Win Rate: {win_rate:.1f}% | PnL: ${realized_pnl:+.2f})",
             "-" * 74,
-            "  SINAIS CTA (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt):",
+            "  SINAIS CTA (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Guard):",
         ]
 
         for s in signals:
@@ -703,6 +954,11 @@ class PaperTradingV5:
         realized_pnl = float(state.get("realized_pnl_usdt", 0.0))
         win_rate = (win_count / closed_count * 100.0) if closed_count > 0 else 0.0
 
+        v6_closed = int(state.get("v6_closed_trades_count", 0))
+        v6_wins = int(state.get("v6_winning_trades_count", 0))
+        v6_pnl = float(state.get("v6_realized_pnl_usdt", 0.0))
+        v6_wr = (v6_wins / v6_closed * 100.0) if v6_closed > 0 else 0.0
+
         now_str = utc_now().strftime("%Y-%m-%d %H:%M:%S UTC")
         price_map = {s.asset: s.current_price for s in signals}
         pos_value = sum(
@@ -721,9 +977,10 @@ class PaperTradingV5:
             f"- **Patrimonio Liquido Total**: **${total_equity:,.2f} USDT** (`{pnl_pct:+.2f}%`)",
             f"- **Caixa Disponivel**: **${cash:,.2f} USDT**",
             f"- **Capital em Posicoes (Long + Short 1x)**: **${pos_value:,.2f} USDT**",
-            f"- **Trades Realizados**: **{closed_count}** | **Taxa de Acerto (Win Rate)**: **{win_rate:.1f}%** | **PnL Realizado**: **${realized_pnl:+.2f} USDT**",
+            f"- **Motor V6.0 (desde 19/11)**: **{v6_closed}** trades | **Win Rate**: **{v6_wr:.1f}%** | **PnL Realizado**: **${v6_pnl:+.2f} USDT**",
+            f"- **Ledger Acumulado (V5+V6)**: **{closed_count}** trades | **Win Rate**: **{win_rate:.1f}%** | **PnL Realizado**: **${realized_pnl:+.2f} USDT**",
             "",
-            "## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Tilt)",
+            "## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Guard)",
             "",
             "| Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |",
             "|:---|---:|:---:|---:|:---:|---:|---:|:---|",
@@ -740,9 +997,10 @@ class PaperTradingV5:
 
         for s in signals:
             badge = badge_map.get(s.signal, "⚪ **CASH**")
+            ml_tag = f"{s.prediction_bps:+.1f} bps" if s.filters.get("ml_tilt_active") else f"{s.prediction_bps:+.1f} bps (passivo)"
             md_lines.append(
                 f"| **{s.asset}** | ${s.current_price:,.2f} | {badge} | **{s.trend_spread_pct:+.2f}%** | "
-                f"`{s.macro_regime}` | `{s.ann_vol_pct:.0f}%` | `{s.prediction_bps:+.1f} bps` | {s.reason} |"
+                f"`{s.macro_regime}` | `{s.ann_vol_pct:.0f}%` | `{ml_tag}` | {s.reason} |"
             )
 
         md_lines.extend([
@@ -791,7 +1049,8 @@ class PaperTradingV5:
 
         md_content = "\n".join(md_lines) + "\n"
 
-        dashboard_file = Path("reports/LIVE_DASHBOARD.md")
+        reports_dir = self.state_path.parent
+        dashboard_file = reports_dir / "LIVE_DASHBOARD.md"
         dashboard_file.parent.mkdir(parents=True, exist_ok=True)
         dashboard_file.write_text(md_content, encoding="utf-8")
 
@@ -817,13 +1076,13 @@ class PaperTradingV5:
         active_positions: list[dict[str, Any]],
     ) -> None:
         """Salva histórico auditável completo em JSONL e Markdown detalhado."""
-        reports_dir = Path("reports")
+        reports_dir = self.state_path.parent
         reports_dir.mkdir(parents=True, exist_ok=True)
 
         jsonl_path = reports_dir / "decisions.jsonl"
         cycle_record = {
             "timestamp": now_str,
-            "engine_version": "V6.0-CTA-LS1x",
+            "engine_version": V6_ENGINE_VERSION,
             "total_equity": round(total_equity, 2),
             "cash": round(cash, 2),
             "signals": [
@@ -837,6 +1096,7 @@ class PaperTradingV5:
                     "atr_stop_price": round(s.atr_stop_price, 4),
                     "effective_bps": round(s.effective_bps, 2),
                     "pred_mean_bps": round(s.prediction_bps, 2),
+                    "ml_ic_30d": s.ml_ic_30d,
                     "flow_bps": round(s.flow_bps, 2),
                     "pred_std_bps": round(s.pred_std_bps, 2),
                     "threshold_bps": round(s.threshold_bps, 2),
@@ -896,7 +1156,7 @@ class PaperTradingV5:
         header = (
             "# 📋 BOT_TRADE V6.0 — Livro de Auditoria Institucional (CTA Long/Short 1x)\n\n"
             "Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.\n"
-            "Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost.\n\n"
+            "Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost (com circuit breaker OOS).\n\n"
             f"**Última Atualização**: `{now_str}` | **Ledger**: `{self.ledger_name}`\n\n"
             f"{header_marker}"
         )

@@ -5,7 +5,7 @@ on:
 
 concurrency:
   group: paper-trading-v5
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   paper-cycle:
@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 5
 
       - name: Configurar Python 3.12
         uses: actions/setup-python@v5
@@ -48,24 +49,26 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          cp reports/LIVE_DASHBOARD.md /tmp/LIVE_DASHBOARD.md
-          cp reports/DECISION_AUDIT.md /tmp/DECISION_AUDIT.md
-          cp reports/paper_state.json /tmp/paper_state.json
-          tail -n 1 reports/decisions.jsonl > /tmp/last_decision.jsonl
           git add reports/LIVE_DASHBOARD.md reports/DECISION_AUDIT.md reports/decisions.jsonl reports/paper_state.json
           if ! git diff --staged --quiet; then
             git commit -m "chore(paper): atualizar dashboard e log de auditoria [skip ci]"
+            pushed=0
             for attempt in 1 2 3; do
-              git push origin main && break
-              echo "Aviso: Push concorrente detectado (tentativa $attempt), sincronizando..."
-              git fetch origin main
-              git reset --hard origin/main
-              cp /tmp/LIVE_DASHBOARD.md reports/LIVE_DASHBOARD.md
-              cp /tmp/DECISION_AUDIT.md reports/DECISION_AUDIT.md
-              cp /tmp/paper_state.json reports/paper_state.json
-              cat /tmp/last_decision.jsonl >> reports/decisions.jsonl
-              git add reports/LIVE_DASHBOARD.md reports/DECISION_AUDIT.md reports/decisions.jsonl reports/paper_state.json
-              git commit -m "chore(paper): atualizar dashboard e log de auditoria [skip ci]"
+              if git push origin main; then
+                pushed=1
+                break
+              fi
+              echo "Aviso: Push concorrente detectado (tentativa $attempt), tentando rebase seguro..."
+              git fetch origin main --depth=10
+              if ! git rebase origin/main; then
+                echo "Erro: Conflito em arquivos stateful durante rebase; abortando para evitar sobrescrita de paper_state.json."
+                git rebase --abort || true
+                exit 1
+              fi
               sleep 2
             done
+            if [ "$pushed" -ne 1 ]; then
+              echo "Erro: Falha ao enviar atualização após 3 tentativas."
+              exit 1
+            fi
           fi
