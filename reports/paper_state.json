@@ -2,11 +2,27 @@
   "ledger": "paper_1000",
   "engine_version": "V6.0-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 975.5001,
+  "cash": 911.5848,
   "realized_pnl_usdt": -24.5078,
   "closed_trades_count": 27,
   "winning_trades_count": 9,
-  "positions": {},
+  "positions": {
+    "ETHUSDT": {
+      "asset": "ETHUSDT",
+      "side": "LONG",
+      "quantity": 0.041939,
+      "entry_price": 1522.8,
+      "peak_price": 1522.8,
+      "trough_price": 1522.8,
+      "atr_stop_price": 1429.9218,
+      "notional_usdt": 63.86,
+      "entry_fee_usdt": 0.0511,
+      "opened_at": "2026-12-23T06:00:54.740914+00:00",
+      "macro_regime": "MACRO_BEAR",
+      "entry_ml_bps": 24.07,
+      "entry_reason": "Entrada CTA LONG 1x [Contra-Macro (45%)] · Spread EMA48/168: +0.82% · Peso: 6.5% · Stop ATR: $1,429.92"
+    }
+  },
   "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-12-21T11:15:41.075824+00:00",
