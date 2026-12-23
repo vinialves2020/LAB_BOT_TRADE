@@ -365,5 +365,8 @@
       "net_pnl_usdt": 0.85,
       "exit_reason": "Trailing Stop acionado (pico +1.10%, realizou +0.50%)"
     }
-  ]
+  ],
+  "v6_closed_trades_count": 11,
+  "v6_winning_trades_count": 4,
+  "v6_realized_pnl_usdt": 15.13
 }
