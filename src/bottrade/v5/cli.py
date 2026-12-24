@@ -331,3 +331,47 @@ def paper_run_cli(
             break
         typer.echo(f"\n[Aguardando {interval_seconds}s para o próximo ciclo... Pressione Ctrl+C para pausar]\n")
         time.sleep(interval_seconds)
+
+
+@v5_app.command("v6-backtest")
+def v6_backtest_cli(
+    start_date: Annotated[str, typer.Option(help="Data inicial UTC (ex: 2021-01-01)")] = "2021-01-01",
+    end_date: Annotated[str, typer.Option(help="Data final UTC (ex: 2026-12-23)")] = "2026-12-23",
+    ablation: Annotated[bool, typer.Option(help="Executar suite completa de ablações P1 (IS/OOS/Stress 2x)")] = True,
+    output_path: Annotated[Path | None, typer.Option(help="Caminho opcional para salvar relatório Markdown")] = None,
+    app_config_path: Annotated[Path, typer.Option("--app-config", help="Configuração geral")] = Path("config/default.yaml"),
+) -> None:
+    """Executa o backtest reproduzível multi-ano da estratégia V6.0 Institutional CTA (Long/Short 1x)."""
+    from bottrade.v5.v6_backtest import (
+        V6StrategyConfig,
+        format_ablation_markdown,
+        run_v6_ablation_suite,
+        run_v6_backtest,
+    )
+
+    app_config = load_config(app_config_path)
+    market = {
+        item.value: load_raw_market(app_config.project.data_dir, item, "1h")
+        for item in Asset
+    }
+
+    if ablation:
+        rows = run_v6_ablation_suite(market, is_start=start_date, oos_end=end_date)
+        md = format_ablation_markdown(rows)
+        typer.echo(md)
+        if output_path is not None:
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(md + "\n", encoding="utf-8")
+            typer.echo(f"\nRelatório salvo em: {output_path}")
+    else:
+        res = run_v6_backtest(market, V6StrategyConfig(), start_date=start_date, end_date=end_date)
+        typer.echo(f"=== V6.1 CTA Backtest ({res.start_ts.date()} -> {res.end_ts.date()}) ===")
+        for key, val in res.metrics.items():
+            typer.echo(f"  {key}: {val}")
+        typer.echo("\nAnual:")
+        for y in res.yearly_metrics:
+            typer.echo(
+                f"  {y['year']}: Ret={y['total_return_pct']:+.2f}% | MaxDD={y['max_drawdown_pct']:.2f}% | "
+                f"Sharpe={y['sharpe_daily']:+.2f} | Trades={y['closed_trades']} | WR={y['win_rate_pct']:.1f}% | PF={y['profit_factor']:.2f}"
+            )
+

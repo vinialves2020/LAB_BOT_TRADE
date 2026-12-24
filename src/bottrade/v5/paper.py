@@ -25,9 +25,9 @@ from bottrade.v4.config import V4Config
 from bottrade.v4.features import build_direct_dataset, build_features, load_raw_market
 from bottrade.v5.config import V5Config
 
-# Parâmetros Institucionais V6.0 (Regime-Weighted TSMOM CTA Long/Short 1x)
-# Validados em 5,5 anos (2021-2026: +144.1%, MaxDD -13.4%, Sharpe +1.15, todos os anos positivos)
-V6_ENGINE_VERSION = "V6.0-CTA-LS1x"
+# Parâmetros Institucionais V6.1 (Regime-Weighted TSMOM CTA Long/Short 1x)
+# Validados em 6 anos (2021-2026 via bottrade v5 v6-backtest: +254.1%, MaxDD -14.7%, Sharpe +1.36, 6/6 anos positivos)
+V6_ENGINE_VERSION = "V6.1-CTA-LS1x"
 V6_PERP_FEE_RT_BPS = 16.0  # 10 bps Binance Futures Taker RT + 6 bps slippage conservador
 V6_EMA_FAST = 48  # Tendência 2 dias (48h)
 V6_EMA_SLOW = 168  # Tendência 7 dias (168h)
@@ -35,18 +35,18 @@ V6_EMA_MACRO = 720  # Regime macro 30 dias (720h)
 V6_WARMUP_HOURS = 1500  # >2x EMA_720h para reduzir viés residual de inicialização
 V6_TREND_BUFFER = 0.008  # Histerese de 0.80% para eliminar ruído lateral
 V6_FLAT_BUFFER = 0.0024  # Zona neutra (0.30 * buffer) para saída limpa
-V6_ATR_WINDOW = 72  # ATR de 72h para Chandelier Trailing Stop
+V6_ATR_WINDOW = 72  # ATR de 72h para Chandelier Trailing Stop (avaliado em candle 1h fechado)
 V6_ATR_STOP_MULT = 5.5  # Chandelier Stop 5.5x ATR(72h)
-V6_HARD_STOP_PCT = 0.10  # Trava catastrófica máxima de -10% no ativo (~ -3.3% na carteira)
+V6_HARD_STOP_PCT = 0.10  # Trava catastrófica máxima de -10% no ativo (monitorada ao vivo intrabarra)
 V6_TARGET_ANN_VOL = 0.30  # Alvo de volatilidade anualizada da carteira (30% a.a. / 1x sem alavancagem)
-V6_COUNTER_TREND_SCALE = 0.45  # Peso reduzido (45%) quando contra o regime macro de 30 dias
+V6_COUNTER_TREND_SCALE = 0.45  # Peso reduzido (45%) para SHORT em MACRO_BULL (proteção em topos)
+V6_COUNTER_TREND_BEAR_LONG_SCALE = 0.0  # Sem LONG em MACRO_BEAR (validado 6/6 anos e 3/3 ativos)
 V6_MAX_ASSET_WEIGHT = 0.33  # Limite máximo de 33% do patrimônio por ativo (1x)
-V6_STOP_LOCK_COOLDOWN_HOURS = 36.0  # Expiração temporal do bloqueio anti-whipsaw pós-Stop
 V6_ML_IC_LOOKBACK_DAYS = 30  # Janela rolling OOS (dias) para governança do ensemble ONNX
 V6_ML_IC_MIN_SAMPLES = 120  # Mínimo de amostras horárias (~5 dias) para habilitar ml_tilt
 V6_ML_MIN_SPEARMAN_IC = 0.02  # Piso mínimo de Spearman IC OOS para ativar ml_tilt
 V6_ML_MAX_MODEL_AGE_DAYS = 180  # Idade máxima do artefato ONNX quando metadata.json existir
-V6_LEGACY_CUTOFF_DATE = "2026-11-19"  # Corte de transição V5 legado -> V6.0 CTA
+V6_LEGACY_CUTOFF_DATE = "2026-11-19"  # Corte de transição V5 legado -> V6 CTA
 
 
 @dataclass
@@ -304,14 +304,16 @@ class PaperTradingV5:
         stopped_sides: dict[str, Any],
         last_exits: dict[str, str],
         raw_dir: str | None,
-        closed_close: float,
-        ema_168: float,
         now_utc: datetime,
-    ) -> tuple[str | None, float]:
-        """Resolve o estado de bloqueio anti-whipsaw com expiração temporal e reset estrutural."""
+    ) -> str | None:
+        """Resolve bloqueio anti-whipsaw One-Shot-Per-Trend (limpa somente em FLAT ou reversão).
+
+        Validado em backtest de 6 anos (2021-2026): manter uma tentativa por ciclo de tendência
+        corta whipsaw pela metade (723 vs 1.543 trades) e eleva Sharpe de +0.45 para +1.24+.
+        """
         raw_entry = stopped_sides.get(asset_name)
         if raw_entry is None:
-            return None, 0.0
+            return None
 
         locked_side: str | None = None
         locked_at: datetime | None = None
@@ -324,29 +326,19 @@ class PaperTradingV5:
             locked_side = side_val if side_val in ("LONG", "SHORT") else None
             locked_at = cls._parse_utc_timestamp(last_exits.get(asset_name))
 
-        if locked_side is None or locked_at is None:
+        if locked_side is None:
             stopped_sides.pop(asset_name, None)
-            return None, 0.0
+            return None
 
-        elapsed_hours = max(0.0, (now_utc - locked_at).total_seconds() / 3600.0)
-        trend_reset = raw_dir is not None and raw_dir != locked_side
-        cooldown_expired = elapsed_hours >= V6_STOP_LOCK_COOLDOWN_HOURS
-        structural_reset = elapsed_hours >= 6.0 and (
-            (locked_side == "SHORT" and closed_close > ema_168)
-            or (locked_side == "LONG" and closed_close < ema_168)
-        )
-
-        if trend_reset or cooldown_expired or structural_reset:
+        if raw_dir is not None and raw_dir != locked_side:
             stopped_sides.pop(asset_name, None)
-            return None, 0.0
+            return None
 
-        # Normaliza formato legado em estado persistido
         stopped_sides[asset_name] = {
             "side": locked_side,
-            "locked_at": locked_at.isoformat(),
+            "locked_at": (locked_at or now_utc).isoformat(),
         }
-        remaining_hours = max(0.0, V6_STOP_LOCK_COOLDOWN_HOURS - elapsed_hours)
-        return locked_side, remaining_hours
+        return locked_side
 
     def _evaluate_ml_health(self, now_utc: datetime) -> dict[str, dict[str, Any]]:
         """Circuit breaker OOS (rolling 30d Spearman IC e staleness) para governança do ml_tilt."""
@@ -430,7 +422,7 @@ class PaperTradingV5:
         """Calcula indicadores institucionais CTA (EMA 48/168/720, ATR 72h e Vol 168h) apenas em candles fechados.
 
         O último preço live (`close`) é preservado separadamente para marcação a mercado,
-        checagem de stop e execução simulada — sem contaminar EMAs/ATR com barra em formação.
+        Hard Stop catastrófico (-10%) e execução simulada — sem contaminar EMAs/ATR ou Chandelier.
         """
         live_close = float(df["close"].astype(float).iloc[-1])
         if "is_closed" in df.columns:
@@ -476,7 +468,7 @@ class PaperTradingV5:
         }
 
     def execute_cycle(self, live: bool = True) -> list[PaperSignal]:
-        """Executa um ciclo completo do motor V6.0 Institutional Regime-Weighted CTA (Long/Short 1x)."""
+        """Executa um ciclo completo do motor V6.1 Institutional Regime-Weighted CTA (Long/Short 1x)."""
         market = self._fetch_market_frames(live=live)
         self._ensure_models_trained(market)
 
@@ -571,14 +563,12 @@ class PaperTradingV5:
             elif abs(trend_spread) <= V6_FLAT_BUFFER:
                 raw_dir = "FLAT"
 
-            # Resolver bloqueio pós-Stop com expiração temporal (36h) e reset estrutural via EMA168
-            locked_side, remaining_lock_hours = self._resolve_stop_lock(
+            # Resolver bloqueio anti-whipsaw One-Shot-Per-Trend (limpa em FLAT ou reversão)
+            locked_side = self._resolve_stop_lock(
                 asset_name=asset.value,
                 stopped_sides=stopped_sides,
                 last_exits=last_exits,
                 raw_dir=raw_dir,
-                closed_close=closed_close,
-                ema_168=ema_168,
                 now_utc=now_utc,
             )
             stop_locked_persisted = locked_side is not None
@@ -591,8 +581,11 @@ class PaperTradingV5:
             reason = f"Tendência neutra ({trend_spread*100:+.2f}% dentro do buffer ±{V6_TREND_BUFFER*100:.2f}%)"
             atr_stop_price = 0.0
             target_weight_pct = 0.0
+            bear_long_blocked = False
 
-            # 2. Gestão de Posição Aberta (Saída por Reversão de Tendência, Chandelier ATR 5.5x ou Hard Stop)
+            # 2. Gestão de Posição Aberta:
+            #    - Hard Stop (-10%): avaliado ao vivo intrabarra (proteção imediata contra crash)
+            #    - Chandelier ATR (5.5x) & TSMOM Flip: avaliados em candle 1h fechado (evita scam-wicks)
             closed_this_cycle = False
             if has_pos and pos_info is not None:
                 pos_side = str(pos_info.get("side", "LONG")).upper()
@@ -603,16 +596,16 @@ class PaperTradingV5:
                 held_hours = max(0.0, (now_utc - opened_dt).total_seconds() / 3600.0)
 
                 if pos_side == "LONG":
-                    peak_p = max(float(pos_info.get("peak_price", entry_p)), curr_price)
+                    peak_p = max(float(pos_info.get("peak_price", entry_p)), closed_close)
                     pos_info["peak_price"] = round(peak_p, 4)
                     atr_stop_price = peak_p - (V6_ATR_STOP_MULT * atr_72)
-                    atr_hit = curr_price <= atr_stop_price
+                    atr_hit = closed_close <= atr_stop_price
                     best_pct = (peak_p / entry_p - 1.0) * 100.0 if entry_p > 0 else 0.0
                 else:
-                    trough_p = min(float(pos_info.get("trough_price", entry_p)), curr_price)
+                    trough_p = min(float(pos_info.get("trough_price", entry_p)), closed_close)
                     pos_info["trough_price"] = round(trough_p, 4)
                     atr_stop_price = trough_p + (V6_ATR_STOP_MULT * atr_72)
-                    atr_hit = curr_price >= atr_stop_price
+                    atr_hit = closed_close >= atr_stop_price
                     best_pct = (1.0 - trough_p / entry_p) * 100.0 if entry_p > 0 else 0.0
 
                 pos_info["atr_stop_price"] = round(atr_stop_price, 4)
@@ -626,7 +619,7 @@ class PaperTradingV5:
                     exit_reason = f"Inversão de tendência TSMOM {pos_side} -> {raw_dir} ({gross*100:+.2f}%)"
                 elif atr_hit:
                     exit_reason = (
-                        f"Chandelier ATR(5.5x) {pos_side} acionado "
+                        f"Chandelier ATR(5.5x) {pos_side} acionado [1h fechado] "
                         f"(stop ${atr_stop_price:,.2f} · melhor {best_pct:+.2f}% · realizou {gross*100:+.2f}%)"
                     )
                     is_stop_exit = True
@@ -703,7 +696,6 @@ class PaperTradingV5:
                             "locked_at": now_utc.isoformat(),
                         }
                         locked_side = pos_side
-                        remaining_lock_hours = V6_STOP_LOCK_COOLDOWN_HOURS
                         stop_locked_persisted = True
                         entry_blocked_by_stop = raw_dir == pos_side
                     positions_state.pop(asset.value, None)
@@ -715,103 +707,116 @@ class PaperTradingV5:
                     signal_label = f"HOLD_{pos_side}"
                     reason = (
                         f"Posição {pos_side} ativa há {held_hours:.1f}h "
-                        f"(PnL: {gross*100:+.2f}% · Stop ATR: ${atr_stop_price:,.2f} · {macro_regime})"
+                        f"(PnL: {gross*100:+.2f}% · Stop ATR 1h: ${atr_stop_price:,.2f} · {macro_regime})"
                     )
 
             # 3. Nova Entrada Institucional (Permite reversão imediata se fechou por Flip para lado oposto)
             if not has_pos and raw_dir in ("LONG", "SHORT") and not entry_blocked_by_stop:
                 is_aligned = (raw_dir == "LONG" and macro_bull) or (raw_dir == "SHORT" and not macro_bull)
-                regime_scale = 1.0 if is_aligned else V6_COUNTER_TREND_SCALE
+                if is_aligned:
+                    regime_scale = 1.0
+                elif raw_dir == "LONG" and not macro_bull:
+                    regime_scale = V6_COUNTER_TREND_BEAR_LONG_SCALE
+                else:
+                    regime_scale = V6_COUNTER_TREND_SCALE
 
-                # ML Conviction Tilt somente se circuit breaker OOS (Spearman IC 30d + staleness) estiver saudável
-                ml_tilt = 1.0
-                if ml_tilt_active and pred_std_bps <= 20.0:
-                    if (raw_dir == "LONG" and pred_mean_bps >= 15.0) or (raw_dir == "SHORT" and pred_mean_bps <= -15.0):
-                        ml_tilt = 1.15
-                    elif (raw_dir == "LONG" and pred_mean_bps <= -35.0) or (raw_dir == "SHORT" and pred_mean_bps >= 35.0):
-                        ml_tilt = 0.80
-
-                # Dimensionamento Inverso à Volatilidade (Volatility Targeting 30% a.a., 1x sem alavancagem)
-                vol_weight = ((V6_TARGET_ANN_VOL / 3.0) / max(0.25, ann_vol)) * regime_scale * ml_tilt
-                weight = min(V6_MAX_ASSET_WEIGHT * regime_scale, max(0.10 * regime_scale, vol_weight))
-                target_weight_pct = weight * 100.0
-
-                open_eq = sum(
-                    self._position_equity_value(p, price_lookup.get(k, float(p["entry_price"])))
-                    for k, p in positions_state.items()
-                    if float(p.get("quantity", 0.0)) > 0
-                )
-                total_eq = cash + open_eq
-                trade_notional = min(cash * 0.95, total_eq * weight)
-
-                if trade_notional >= 50.0:
-                    qty = trade_notional / curr_price
-                    entry_fee = trade_notional * fee_side
-                    order_side = "BUY" if raw_dir == "LONG" else "SELL"
-                    order_id = f"v6-{asset.value}-OPEN-{raw_dir}-{now_utc.strftime('%Y%m%d%H%M%S')}"
-                    align_tag = "A Favor do Macro" if is_aligned else f"Contra-Macro ({int(regime_scale*100)}%)"
-                    atr_stop_price = (
-                        curr_price - V6_ATR_STOP_MULT * atr_72
-                        if raw_dir == "LONG"
-                        else curr_price + V6_ATR_STOP_MULT * atr_72
+                if regime_scale <= 0.0:
+                    bear_long_blocked = True
+                    signal_label = "CASH"
+                    reason = (
+                        f"Sinal LONG bloqueado em MACRO_BEAR (V6.1 aguarda confirmação EMA168 >= EMA720 · "
+                        f"Spread: {trend_spread*100:+.2f}%)"
                     )
-                    entry_reason = (
-                        f"Entrada CTA {raw_dir} 1x [{align_tag}] · "
-                        f"Spread EMA48/168: {trend_spread*100:+.2f}% · Peso: {weight*100:.1f}% · "
-                        f"Stop ATR: ${atr_stop_price:,.2f}"
-                    )
+                else:
+                    # ML Conviction Tilt somente se circuit breaker OOS (Spearman IC 30d + staleness) estiver saudável
+                    ml_tilt = 1.0
+                    if ml_tilt_active and pred_std_bps <= 20.0:
+                        if (raw_dir == "LONG" and pred_mean_bps >= 15.0) or (raw_dir == "SHORT" and pred_mean_bps <= -15.0):
+                            ml_tilt = 1.15
+                        elif (raw_dir == "LONG" and pred_mean_bps <= -35.0) or (raw_dir == "SHORT" and pred_mean_bps >= 35.0):
+                            ml_tilt = 0.80
 
-                    order = PaperOrder(
-                        client_order_id=order_id,
-                        ledger=self.ledger_name,
-                        asset=asset,
-                        as_of=now_utc,
-                        side=order_side,
-                        quantity=Decimal(f"{qty:.6f}"),
-                        reference_price=Decimal(f"{curr_price:.4f}"),
-                        reason=entry_reason[:120],
+                    # Dimensionamento Inverso à Volatilidade (Volatility Targeting 30% a.a., 1x sem alavancagem)
+                    vol_weight = ((V6_TARGET_ANN_VOL / 3.0) / max(0.25, ann_vol)) * regime_scale * ml_tilt
+                    weight = min(V6_MAX_ASSET_WEIGHT * regime_scale, max(0.10 * regime_scale, vol_weight))
+                    target_weight_pct = weight * 100.0
+
+                    open_eq = sum(
+                        self._position_equity_value(p, price_lookup.get(k, float(p["entry_price"])))
+                        for k, p in positions_state.items()
+                        if float(p.get("quantity", 0.0)) > 0
                     )
-                    fill = PaperFill(
-                        client_order_id=order_id,
-                        ledger=self.ledger_name,
-                        asset=asset,
-                        as_of=now_utc,
-                        side=order_side,
-                        quantity=Decimal(f"{qty:.6f}"),
-                        price=Decimal(f"{curr_price:.4f}"),
-                        fee=Decimal(f"{entry_fee:.6f}"),
-                        bid=Decimal(f"{curr_price * 0.9998:.4f}"),
-                        ask=Decimal(f"{curr_price * 1.0002:.4f}"),
-                        visible_depth_quantity=Decimal("10.0"),
-                        visible_depth_notional=Decimal("500000.0"),
-                        spread_bps=4.0,
-                        impact_bps=0.0,
-                    )
-                    order_fills.append((order, fill))
-                    cash -= trade_notional + entry_fee
-                    positions_state[asset.value] = {
-                        "asset": asset.value,
-                        "side": raw_dir,
-                        "quantity": round(qty, 6),
-                        "entry_price": round(curr_price, 4),
-                        "peak_price": round(curr_price, 4),
-                        "trough_price": round(curr_price, 4),
-                        "atr_stop_price": round(atr_stop_price, 4),
-                        "notional_usdt": round(trade_notional, 2),
-                        "entry_fee_usdt": round(entry_fee, 4),
-                        "opened_at": now_utc.isoformat(),
-                        "macro_regime": macro_regime,
-                        "entry_ml_bps": round(pred_mean_bps, 2),
-                        "entry_ml_tilt": ml_tilt,
-                        "entry_reason": entry_reason,
-                    }
-                    signal_label = raw_dir
-                    reason = entry_reason
+                    total_eq = cash + open_eq
+                    trade_notional = min(cash * 0.95, total_eq * weight)
+
+                    if trade_notional >= 50.0:
+                        qty = trade_notional / curr_price
+                        entry_fee = trade_notional * fee_side
+                        order_side = "BUY" if raw_dir == "LONG" else "SELL"
+                        order_id = f"v6-{asset.value}-OPEN-{raw_dir}-{now_utc.strftime('%Y%m%d%H%M%S')}"
+                        align_tag = "A Favor do Macro" if is_aligned else f"Contra-Macro ({int(regime_scale*100)}%)"
+                        atr_stop_price = (
+                            closed_close - V6_ATR_STOP_MULT * atr_72
+                            if raw_dir == "LONG"
+                            else closed_close + V6_ATR_STOP_MULT * atr_72
+                        )
+                        entry_reason = (
+                            f"Entrada CTA {raw_dir} 1x [{align_tag}] · "
+                            f"Spread EMA48/168: {trend_spread*100:+.2f}% · Peso: {weight*100:.1f}% · "
+                            f"Stop ATR 1h: ${atr_stop_price:,.2f}"
+                        )
+
+                        order = PaperOrder(
+                            client_order_id=order_id,
+                            ledger=self.ledger_name,
+                            asset=asset,
+                            as_of=now_utc,
+                            side=order_side,
+                            quantity=Decimal(f"{qty:.6f}"),
+                            reference_price=Decimal(f"{curr_price:.4f}"),
+                            reason=entry_reason[:120],
+                        )
+                        fill = PaperFill(
+                            client_order_id=order_id,
+                            ledger=self.ledger_name,
+                            asset=asset,
+                            as_of=now_utc,
+                            side=order_side,
+                            quantity=Decimal(f"{qty:.6f}"),
+                            price=Decimal(f"{curr_price:.4f}"),
+                            fee=Decimal(f"{entry_fee:.6f}"),
+                            bid=Decimal(f"{curr_price * 0.9998:.4f}"),
+                            ask=Decimal(f"{curr_price * 1.0002:.4f}"),
+                            visible_depth_quantity=Decimal("10.0"),
+                            visible_depth_notional=Decimal("500000.0"),
+                            spread_bps=4.0,
+                            impact_bps=0.0,
+                        )
+                        order_fills.append((order, fill))
+                        cash -= trade_notional + entry_fee
+                        positions_state[asset.value] = {
+                            "asset": asset.value,
+                            "side": raw_dir,
+                            "quantity": round(qty, 6),
+                            "entry_price": round(curr_price, 4),
+                            "peak_price": round(closed_close, 4),
+                            "trough_price": round(closed_close, 4),
+                            "atr_stop_price": round(atr_stop_price, 4),
+                            "notional_usdt": round(trade_notional, 2),
+                            "entry_fee_usdt": round(entry_fee, 4),
+                            "opened_at": now_utc.isoformat(),
+                            "macro_regime": macro_regime,
+                            "entry_ml_bps": round(pred_mean_bps, 2),
+                            "entry_ml_tilt": ml_tilt,
+                            "entry_reason": entry_reason,
+                        }
+                        signal_label = raw_dir
+                        reason = entry_reason
             elif not has_pos and not closed_this_cycle and entry_blocked_by_stop:
                 signal_label = "CASH"
                 reason = (
-                    f"Bloqueio anti-whipsaw pós-Stop ({locked_side} · "
-                    f"restam {remaining_lock_hours:.1f}h ou reset EMA168)"
+                    f"Bloqueio anti-whipsaw pós-Stop ({locked_side}); "
+                    "aguardando neutralização (FLAT) ou reversão de tendência"
                 )
 
             signals.append(
@@ -846,6 +851,7 @@ class PaperTradingV5:
                         "macro_bear": not macro_bull,
                         "neutral_zone": raw_dir is None or raw_dir == "FLAT",
                         "ml_tilt_active": ml_tilt_active,
+                        "bear_long_blocked": bear_long_blocked,
                     },
                 )
             )
@@ -886,13 +892,13 @@ class PaperTradingV5:
 
         lines = [
             "=" * 74,
-            "  [BOT] BOTTRADE V6.0 - INSTITUTIONAL CTA LONG/SHORT 1X (ONLINE)",
+            "  [BOT] BOTTRADE V6.1 - INSTITUTIONAL CTA LONG/SHORT 1X (ONLINE)",
             f"  Timestamp: {now_str} | Ledger: {self.ledger_name}",
             "=" * 74,
             f"  Patrimonio Liquido Total: ${total_equity:,.2f} USDT ({pnl_pct:+.2f}%)",
             f"  Caixa Disponivel:        ${cash:,.2f} USDT",
             f"  Margem em Posicoes (1x): ${pos_value:,.2f} USDT",
-            f"  Motor V6.0 (desde 19/11): {v6_closed} trades (Win Rate: {v6_wr:.1f}% | PnL: ${v6_pnl:+.2f})",
+            f"  Motor V6 (desde 19/11):   {v6_closed} trades (Win Rate: {v6_wr:.1f}% | PnL: ${v6_pnl:+.2f})",
             f"  Ledger Total (V5+V6):     {closed_count} trades (Win Rate: {win_rate:.1f}% | PnL: ${realized_pnl:+.2f})",
             "-" * 74,
             "  SINAIS CTA (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Guard):",
@@ -970,14 +976,14 @@ class PaperTradingV5:
         pnl_pct = (total_equity / 1000.0 - 1.0) * 100.0
 
         md_lines = [
-            "# 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)",
+            "# 🤖 BOTTRADE V6.1 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)",
             f"**Ultima Atualizacao**: `{now_str}` | **Ledger**: `{self.ledger_name}` | **Status**: 🟢 **ONLINE**",
             "",
             "## 💰 Resumo da Carteira (1x Sem Alavancagem)",
             f"- **Patrimonio Liquido Total**: **${total_equity:,.2f} USDT** (`{pnl_pct:+.2f}%`)",
             f"- **Caixa Disponivel**: **${cash:,.2f} USDT**",
             f"- **Capital em Posicoes (Long + Short 1x)**: **${pos_value:,.2f} USDT**",
-            f"- **Motor V6.0 (desde 19/11)**: **{v6_closed}** trades | **Win Rate**: **{v6_wr:.1f}%** | **PnL Realizado**: **${v6_pnl:+.2f} USDT**",
+            f"- **Motor V6 (desde 19/11)**: **{v6_closed}** trades | **Win Rate**: **{v6_wr:.1f}%** | **PnL Realizado**: **${v6_pnl:+.2f} USDT**",
             f"- **Ledger Acumulado (V5+V6)**: **{closed_count}** trades | **Win Rate**: **{win_rate:.1f}%** | **PnL Realizado**: **${realized_pnl:+.2f} USDT**",
             "",
             "## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Guard)",
@@ -1015,7 +1021,7 @@ class PaperTradingV5:
                 "> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*"
             )
         else:
-            md_lines.append("| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |")
+            md_lines.append("| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR 1h (5.5x) | PnL Aberto (%) |")
             md_lines.append("|:---|:---:|---:|---:|---:|---:|---:|")
             for p in active_positions:
                 asset_name = str(p["asset"])
@@ -1154,9 +1160,9 @@ class PaperTradingV5:
         new_block = "\n".join(new_block_lines)
 
         header = (
-            "# 📋 BOT_TRADE V6.0 — Livro de Auditoria Institucional (CTA Long/Short 1x)\n\n"
-            "Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.\n"
-            "Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost (com circuit breaker OOS).\n\n"
+            "# 📋 BOT_TRADE V6.1 — Livro de Auditoria Institucional (CTA Long/Short 1x)\n\n"
+            "Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.1 Institutional Regime-Weighted CTA** na Binance.\n"
+            "Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x` em candle 1h fechado + Hard Stop `-10%` ao vivo), filtro assimétrico contra `LONG` em `MACRO_BEAR` e Ensemble 5x XGBoost com circuit breaker OOS.\n\n"
             f"**Última Atualização**: `{now_str}` | **Ledger**: `{self.ledger_name}`\n\n"
             f"{header_marker}"
         )

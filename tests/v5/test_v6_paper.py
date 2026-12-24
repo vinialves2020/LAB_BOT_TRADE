@@ -11,11 +11,7 @@ import pandas as pd
 from bottrade.config import load_config
 from bottrade.domain import Asset
 from bottrade.v5.config import V5Config
-from bottrade.v5.paper import (
-    V6_ENGINE_VERSION,
-    V6_STOP_LOCK_COOLDOWN_HOURS,
-    PaperTradingV5,
-)
+from bottrade.v5.paper import V6_ENGINE_VERSION, PaperTradingV5
 
 
 def _make_klines(
@@ -113,76 +109,52 @@ def test_cta_indicators_filter_unclosed_candle_and_preserve_live_price() -> None
         assert ind_live[key] == ind_closed[key], f"unclosed candle leaked into {key}"
 
 
-def test_stop_lock_cooldown_structural_reset_and_legacy_compat() -> None:
+def test_stop_lock_one_shot_until_flat_or_flip_and_legacy_compat() -> None:
     t0 = datetime(2026, 12, 10, 0, 0, tzinfo=UTC)
 
-    # 1. Legacy string entry normalizes and stays locked within 36h even when raw_dir is None
+    # 1. Legacy string entry normalizes and stays locked even when raw_dir is None or after >36h
     stopped: dict[str, Any] = {"BTCUSDT": "SHORT"}
     last_exits = {"BTCUSDT": t0.isoformat()}
-    side, rem = PaperTradingV5._resolve_stop_lock(
+    side_none = PaperTradingV5._resolve_stop_lock(
         asset_name="BTCUSDT",
         stopped_sides=stopped,
         last_exits=last_exits,
         raw_dir=None,
-        closed_close=95.0,
-        ema_168=100.0,
-        now_utc=t0 + timedelta(hours=10),
+        now_utc=t0 + timedelta(hours=72),
     )
-    assert side == "SHORT"
-    assert abs(rem - (V6_STOP_LOCK_COOLDOWN_HOURS - 10.0)) < 1e-6
+    assert side_none == "SHORT"
     assert isinstance(stopped["BTCUSDT"], dict)
 
-    # 2. Grace period (<6h): structural EMA168 reclaim does NOT prematurely unlock
-    side_early, _ = PaperTradingV5._resolve_stop_lock(
-        asset_name="BTCUSDT",
-        stopped_sides=stopped,
-        last_exits=last_exits,
-        raw_dir=None,
-        closed_close=105.0,
-        ema_168=100.0,
-        now_utc=t0 + timedelta(hours=3),
-    )
-    assert side_early == "SHORT"
-
-    # 3. After >=6h, structural reclaim above EMA168 clears SHORT lock
-    side_reclaim, _ = PaperTradingV5._resolve_stop_lock(
-        asset_name="BTCUSDT",
-        stopped_sides=stopped,
-        last_exits=last_exits,
-        raw_dir=None,
-        closed_close=105.0,
-        ema_168=100.0,
-        now_utc=t0 + timedelta(hours=8),
-    )
-    assert side_reclaim is None
-    assert "BTCUSDT" not in stopped
-
-    # 4. Cooldown expiration (>=36h) clears zombie lock even if trend remains SHORT
-    stopped["BTCUSDT"] = {"side": "SHORT", "locked_at": t0.isoformat()}
-    side_expired, _ = PaperTradingV5._resolve_stop_lock(
+    side_same = PaperTradingV5._resolve_stop_lock(
         asset_name="BTCUSDT",
         stopped_sides=stopped,
         last_exits=last_exits,
         raw_dir="SHORT",
-        closed_close=85.0,
-        ema_168=100.0,
-        now_utc=t0 + timedelta(hours=V6_STOP_LOCK_COOLDOWN_HOURS),
+        now_utc=t0 + timedelta(hours=120),
     )
-    assert side_expired is None
-    assert "BTCUSDT" not in stopped
+    assert side_same == "SHORT"
 
-    # 5. Trend neutralization to FLAT clears lock immediately
-    stopped["ETHUSDT"] = {"side": "LONG", "locked_at": t0.isoformat()}
-    side_flat, _ = PaperTradingV5._resolve_stop_lock(
-        asset_name="ETHUSDT",
+    # 2. Clears immediately when trend neutralizes to FLAT
+    side_flat = PaperTradingV5._resolve_stop_lock(
+        asset_name="BTCUSDT",
         stopped_sides=stopped,
         last_exits=last_exits,
         raw_dir="FLAT",
-        closed_close=105.0,
-        ema_168=100.0,
-        now_utc=t0 + timedelta(hours=1),
+        now_utc=t0 + timedelta(hours=121),
     )
     assert side_flat is None
+    assert "BTCUSDT" not in stopped
+
+    # 3. Clears immediately when trend flips to opposite direction
+    stopped["ETHUSDT"] = {"side": "LONG", "locked_at": t0.isoformat()}
+    side_flip = PaperTradingV5._resolve_stop_lock(
+        asset_name="ETHUSDT",
+        stopped_sides=stopped,
+        last_exits=last_exits,
+        raw_dir="SHORT",
+        now_utc=t0 + timedelta(hours=2),
+    )
+    assert side_flip is None
     assert "ETHUSDT" not in stopped
 
 
@@ -190,12 +162,10 @@ def test_ml_circuit_breaker_blocks_negative_ic_and_enables_positive_ic(tmp_path:
     engine = _make_engine(tmp_path)
     now = datetime(2026, 12, 23, 19, 0, tzinfo=UTC)
 
-    # Case A: No decisions.jsonl -> fail-safe neutral
     health_empty = engine._evaluate_ml_health(now)
     assert health_empty["BTCUSDT"]["tilt_enabled"] is False
     assert health_empty["BTCUSDT"]["reason"] == "insufficient_oos_samples"
 
-    # Case B: Negative Spearman IC on BTC, positive Spearman IC on ETH over 160h
     decisions_path = tmp_path / "decisions.jsonl"
     start = now - timedelta(hours=180)
     rng = np.random.default_rng(7)
@@ -271,14 +241,12 @@ def test_v6_counters_seeded_accurately_from_mixed_v5_v6_state(tmp_path: Path) ->
     assert loaded["realized_pnl_usdt"] == -10.0
 
 
-def test_execute_cycle_entry_stop_lock_persistence_and_dashboard(tmp_path: Path, monkeypatch: Any) -> None:
+def test_execute_cycle_hybrid_stops_one_shot_lock_and_bear_long_filter(tmp_path: Path, monkeypatch: Any) -> None:
     engine = _make_engine(tmp_path)
     start = datetime(2026, 10, 1, 0, 0, tzinfo=UTC)
     cycle_time = [start + timedelta(hours=900)]
-
     monkeypatch.setattr("bottrade.v5.paper.utc_now", lambda: cycle_time[0])
 
-    # Load each asset's own feature schema and stub deterministic ensemble (+50 bps bullish bias!)
     for asset in (Asset.BTCUSDT, Asset.ETHUSDT, Asset.SOLUSDT):
         cols = json.loads(
             Path(f"artifacts/v5/champion/{asset.value}/features.json").read_text(encoding="utf-8")
@@ -288,11 +256,13 @@ def test_execute_cycle_entry_stop_lock_persistence_and_dashboard(tmp_path: Path,
 
     down_prices = np.linspace(150.0, 90.0, 820)
     flat_prices = np.full(820, 100.0)
+    # Bear-market dead-cat bounce: long-term MACRO_BEAR (EMA168 < EMA720), short-term LONG spread (> +0.8%)
+    bear_bounce = np.concatenate([np.linspace(180.0, 90.0, 720), np.linspace(90.0, 108.0, 100)])
 
-    # Cycle 1: BTC in clean downtrend (with live unclosed bar), ETH & SOL flat -> BTC opens SHORT
+    # Cycle 1: BTC downtrend -> opens SHORT; ETH bear bounce -> LONG blocked in MACRO_BEAR; SOL flat -> CASH
     market_1 = {
         "BTCUSDT": _make_klines(down_prices, start=start, unclosed_tail_price=89.5),
-        "ETHUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+        "ETHUSDT": _make_klines(bear_bounce, start=start, unclosed_tail_price=108.5),
         "SOLUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
     }
     monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_1)
@@ -302,55 +272,74 @@ def test_execute_cycle_entry_stop_lock_persistence_and_dashboard(tmp_path: Path,
     assert sig_map_1["BTCUSDT"].signal == "SHORT"
     assert sig_map_1["BTCUSDT"].filters["ml_tilt_active"] is False
     assert sig_map_1["ETHUSDT"].signal == "CASH"
+    assert sig_map_1["ETHUSDT"].filters["bear_long_blocked"] is True
+    assert sig_map_1["SOLUSDT"].signal == "CASH"
 
     state_1 = json.loads((tmp_path / "paper_state.json").read_text(encoding="utf-8"))
     assert "BTCUSDT" in state_1["positions"]
+    assert "ETHUSDT" not in state_1["positions"]
     assert state_1["positions"]["BTCUSDT"]["entry_ml_tilt"] == 1.0
 
-    # Cycle 2 (+1h): live unclosed bar spikes above Chandelier ATR stop -> triggers CLOSE & sets stop_locked
-    cycle_time[0] = cycle_time[0] + timedelta(hours=1)
+    # Cycle 2 (+15m): intra-hour wick spikes above Chandelier ATR stop (but < +10% Hard Stop)
+    # Must HOLD SHORT because V6.1 evaluates Chandelier strictly on closed 1h bars!
+    cycle_time[0] = cycle_time[0] + timedelta(minutes=15)
     stop_level = float(state_1["positions"]["BTCUSDT"]["atr_stop_price"])
-    market_2 = {
-        "BTCUSDT": _make_klines(down_prices, start=start, unclosed_tail_price=stop_level + 2.0),
-        "ETHUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+    wick_price = min(stop_level + 1.0, 89.5 * 1.08)
+    market_wick = {
+        "BTCUSDT": _make_klines(down_prices, start=start, unclosed_tail_price=wick_price),
+        "ETHUSDT": _make_klines(bear_bounce, start=start, unclosed_tail_price=108.5),
         "SOLUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
     }
-    monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_2)
+    monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_wick)
+    signals_wick = engine.execute_cycle(live=False)
+    assert {s.asset: s for s in signals_wick}["BTCUSDT"].signal == "HOLD_SHORT"
 
-    signals_2 = engine.execute_cycle(live=False)
-    sig_map_2 = {s.asset: s for s in signals_2}
-    assert sig_map_2["BTCUSDT"].signal == "CLOSE"
-    assert sig_map_2["BTCUSDT"].filters["stop_locked"] is True
+    # Cycle 3 (+30m): catastrophic live crash (+12% against SHORT) triggers live Hard Stop immediately!
+    cycle_time[0] = cycle_time[0] + timedelta(minutes=15)
+    market_crash = {
+        "BTCUSDT": _make_klines(down_prices, start=start, unclosed_tail_price=89.5 * 1.12),
+        "ETHUSDT": _make_klines(bear_bounce, start=start, unclosed_tail_price=108.5),
+        "SOLUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+    }
+    monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_crash)
+    signals_crash = engine.execute_cycle(live=False)
+    sig_crash = {s.asset: s for s in signals_crash}["BTCUSDT"]
+    assert sig_crash.signal == "CLOSE"
+    assert "Hard Stop" in sig_crash.reason
+    assert sig_crash.filters["stop_locked"] is True
 
-    state_2 = json.loads((tmp_path / "paper_state.json").read_text(encoding="utf-8"))
-    assert "BTCUSDT" not in state_2["positions"]
-    assert state_2["v6_closed_trades_count"] == 1
-    assert state_2["trade_history"][0]["engine_version"] == V6_ENGINE_VERSION
-    assert state_2["stopped_sides"]["BTCUSDT"]["side"] == "SHORT"
+    state_crash = json.loads((tmp_path / "paper_state.json").read_text(encoding="utf-8"))
+    assert "BTCUSDT" not in state_crash["positions"]
+    assert state_crash["v6_closed_trades_count"] == 1
+    assert state_crash["trade_history"][0]["engine_version"] == V6_ENGINE_VERSION
+    assert state_crash["stopped_sides"]["BTCUSDT"]["side"] == "SHORT"
 
-    # Cycle 3 (+2h): still bearish, must stay CASH due to anti-whipsaw stop_locked
-    cycle_time[0] = cycle_time[0] + timedelta(hours=2)
+    # Cycle 4 (+48h, still bearish without FLAT reset): One-Shot lock MUST keep BTC in CASH
+    cycle_time[0] = cycle_time[0] + timedelta(hours=48)
     monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_1)
-    signals_3 = engine.execute_cycle(live=False)
-    sig_map_3 = {s.asset: s for s in signals_3}
-    assert sig_map_3["BTCUSDT"].signal == "CASH"
-    assert sig_map_3["BTCUSDT"].filters["stop_locked"] is True
-    assert "restam" in sig_map_3["BTCUSDT"].reason
+    signals_locked = engine.execute_cycle(live=False)
+    sig_locked = {s.asset: s for s in signals_locked}["BTCUSDT"]
+    assert sig_locked.signal == "CASH"
+    assert sig_locked.filters["stop_locked"] is True
 
-    # Verify segregated dashboard & audit outputs write into tmp_path (not repo reports/)
-    summary = engine.get_status_summary(signals_3)
-    assert "Motor V6.0 (desde 19/11)" in summary
-    assert "Ledger Total (V5+V6)" in summary
-    engine.notify_channels(signals_3, summary)
+    # Dashboard & audit outputs stay isolated in tmp_path
+    summary = engine.get_status_summary(signals_locked)
+    assert "BOTTRADE V6.1" in summary
+    assert "Motor V6 (desde 19/11)" in summary
+    engine.notify_channels(signals_locked, summary)
     dash_text = (tmp_path / "LIVE_DASHBOARD.md").read_text(encoding="utf-8")
-    assert "Motor V6.0 (desde 19/11)" in dash_text
+    assert "BOTTRADE V6.1" in dash_text
     assert "(passivo)" in dash_text
     assert (tmp_path / "decisions.jsonl").exists()
     assert (tmp_path / "DECISION_AUDIT.md").exists()
 
-    # Cycle 4 (+36h after stop): cooldown expires -> BTC unlocks and re-enters SHORT!
-    cycle_time[0] = cycle_time[0] + timedelta(hours=V6_STOP_LOCK_COOLDOWN_HOURS)
-    signals_4 = engine.execute_cycle(live=False)
-    sig_map_4 = {s.asset: s for s in signals_4}
-    assert sig_map_4["BTCUSDT"].signal == "SHORT"
-    assert sig_map_4["BTCUSDT"].filters["stop_locked"] is False
+    # Cycle 5: trend neutralizes to FLAT -> clears One-Shot lock cleanly
+    cycle_time[0] = cycle_time[0] + timedelta(hours=1)
+    market_flat = {
+        "BTCUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+        "ETHUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+        "SOLUSDT": _make_klines(flat_prices, start=start, unclosed_tail_price=100.0),
+    }
+    monkeypatch.setattr(engine, "_fetch_market_frames", lambda live=True: market_flat)
+    signals_flat = engine.execute_cycle(live=False)
+    assert {s.asset: s for s in signals_flat}["BTCUSDT"].filters["stop_locked"] is False
