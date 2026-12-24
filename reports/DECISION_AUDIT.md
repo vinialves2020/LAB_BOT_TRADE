@@ -3,9 +3,19 @@
 Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.0 Institutional Regime-Weighted CTA** na Binance.
 Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x`) e ajuste de convicção via Ensemble 5x XGBoost (com circuit breaker OOS).
 
-**Última Atualização**: `2026-12-24 11:30:51 UTC` | **Ledger**: `paper_1000`
+**Última Atualização**: `2026-12-24 11:45:42 UTC` | **Ledger**: `paper_1000`
 
 <!-- AUDIT_START -->
+### 🕒 Ciclo `2026-12-24 11:45:42 UTC` | Patrimônio: **$978.89 USDT** (Caixa: `$785.16`)
+
+| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
+|:---|---:|:---:|---:|:---:|---:|---:|:---|
+| **BTCUSDT** | $48,300.01 | 🟡 **HOLD LONG** | **+1.25%** | `MACRO_BEAR` | `64%` | `-30.1 bps` | Posição LONG ativa há 11.7h (PnL: +2.55% · Stop ATR: $45,864.60 · MACRO_BEAR) |
+| **ETHUSDT** | $1,562.38 | 🟡 **HOLD LONG** | **+1.42%** | `MACRO_BEAR` | `74%` | `-41.3 bps` | Posição LONG ativa há 29.7h (PnL: +2.60% · Stop ATR: $1,486.40 · MACRO_BEAR) |
+| **SOLUSDT** | $60.39 | 🟡 **HOLD LONG** | **+0.97%** | `MACRO_BEAR` | `74%` | `-11.9 bps` | Posição LONG ativa há 2.7h (PnL: +0.30% · Stop ATR: $56.97 · MACRO_BEAR) |
+
+---
+
 ### 🕒 Ciclo `2026-12-24 11:30:51 UTC` | Patrimônio: **$979.05 USDT** (Caixa: `$785.16`)
 
 | Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
@@ -353,13 +363,3 @@ Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias
 | **BTCUSDT** | $47,179.12 | 🟡 **HOLD LONG** | **+0.86%** | `MACRO_BEAR` | `64%` | `-12.6 bps` | Posição LONG ativa há 3.0h (PnL: +0.17% · Stop ATR: $44,800.48 · MACRO_BEAR) |
 | **ETHUSDT** | $1,534.83 | 🟡 **HOLD LONG** | **+0.99%** | `MACRO_BEAR` | `74%` | `-12.5 bps` | Posição LONG ativa há 21.0h (PnL: +0.79% · Stop ATR: $1,448.66 · MACRO_BEAR) |
 | **SOLUSDT** | $59.14 | ⚪ **CASH** | **+0.68%** | `MACRO_BEAR` | `74%` | `-7.5 bps` | Tendência neutra (+0.68% dentro do buffer ±0.80%) |
-
----
-
-### 🕒 Ciclo `2026-12-24 02:45:54 UTC` | Patrimônio: **$975.90 USDT** (Caixa: `$844.39`)
-
-| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
-|:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $47,178.63 | 🟡 **HOLD LONG** | **+0.84%** | `MACRO_BEAR` | `64%` | `-18.2 bps` | Posição LONG ativa há 2.7h (PnL: +0.17% · Stop ATR: $44,759.22 · MACRO_BEAR) |
-| **ETHUSDT** | $1,532.15 | 🟡 **HOLD LONG** | **+0.96%** | `MACRO_BEAR` | `74%` | `+15.2 bps` | Posição LONG ativa há 20.7h (PnL: +0.61% · Stop ATR: $1,446.97 · MACRO_BEAR) |
-| **SOLUSDT** | $59.17 | ⚪ **CASH** | **+0.67%** | `MACRO_BEAR` | `74%` | `-5.8 bps` | Tendência neutra (+0.67% dentro do buffer ±0.80%) |
