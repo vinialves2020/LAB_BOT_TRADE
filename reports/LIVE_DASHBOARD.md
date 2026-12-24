@@ -1,10 +1,10 @@
 # 🤖 BOTTRADE V6.0 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2026-12-24 14:31:06 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2026-12-24 14:45:49 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$978.81 USDT** (`-2.12%`)
+- **Patrimonio Liquido Total**: **$979.82 USDT** (`-2.02%`)
 - **Caixa Disponivel**: **$785.16 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$193.65 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$194.66 USDT**
 - **Motor V6.0 (desde 19/11)**: **11** trades | **Win Rate**: **36.4%** | **PnL Realizado**: **$+15.13 USDT**
 - **Ledger Acumulado (V5+V6)**: **27** trades | **Win Rate**: **33.3%** | **PnL Realizado**: **$-24.51 USDT**
 
@@ -12,17 +12,17 @@
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $48,273.48 | 🟡 **HOLD LONG** | **+1.46%** | `MACRO_BEAR` | `64%` | `-30.0 bps (passivo)` | Posição LONG ativa há 14.5h (PnL: +2.50% · Stop ATR: $46,232.65 · MACRO_BEAR) |
-| **ETHUSDT** | $1,562.27 | 🟡 **HOLD LONG** | **+1.61%** | `MACRO_BEAR` | `74%` | `-31.4 bps (passivo)` | Posição LONG ativa há 32.5h (PnL: +2.59% · Stop ATR: $1,489.24 · MACRO_BEAR) |
-| **SOLUSDT** | $60.35 | 🟡 **HOLD LONG** | **+1.14%** | `MACRO_BEAR` | `74%` | `+0.6 bps (passivo)` | Posição LONG ativa há 5.5h (PnL: +0.23% · Stop ATR: $57.33 · MACRO_BEAR) |
+| **BTCUSDT** | $48,590.11 | 🟡 **HOLD LONG** | **+1.46%** | `MACRO_BEAR` | `64%` | `-30.0 bps (passivo)` | Posição LONG ativa há 14.7h (PnL: +3.17% · Stop ATR: $46,232.65 · MACRO_BEAR) |
+| **ETHUSDT** | $1,568.86 | 🟡 **HOLD LONG** | **+1.61%** | `MACRO_BEAR` | `74%` | `-31.4 bps (passivo)` | Posição LONG ativa há 32.7h (PnL: +3.02% · Stop ATR: $1,489.24 · MACRO_BEAR) |
+| **SOLUSDT** | $60.64 | 🟡 **HOLD LONG** | **+1.14%** | `MACRO_BEAR` | `74%` | `+0.6 bps (passivo)` | Posição LONG ativa há 5.7h (PnL: +0.71% · Stop ATR: $57.33 · MACRO_BEAR) |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
 | Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR (5.5x) | PnL Aberto (%) |
 |:---|:---:|---:|---:|---:|---:|---:|
-| **ETHUSDT** | 🟢 LONG | $63.86 | $1,522.80 | $1,562.27 | $1,489.24 | **`+2.59%`** |
-| **BTCUSDT** | 🟢 LONG | $67.14 | $47,096.85 | $48,273.48 | $46,232.65 | **`+2.50%`** |
-| **SOLUSDT** | 🟢 LONG | $59.18 | $60.21 | $60.35 | $57.33 | **`+0.23%`** |
+| **ETHUSDT** | 🟢 LONG | $63.86 | $1,522.80 | $1,568.86 | $1,489.24 | **`+3.02%`** |
+| **BTCUSDT** | 🟢 LONG | $67.14 | $47,096.85 | $48,590.11 | $46,232.65 | **`+3.17%`** |
+| **SOLUSDT** | 🟢 LONG | $59.18 | $60.21 | $60.64 | $57.33 | **`+0.71%`** |
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
