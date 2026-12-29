@@ -11,10 +11,6 @@
     "BTCUSDT": {
       "side": "LONG",
       "locked_at": "2026-12-28T05:00:55.692344+00:00"
-    },
-    "ETHUSDT": {
-      "side": "LONG",
-      "locked_at": "2026-12-28T08:01:05.023889+00:00"
     }
   },
   "last_exit_times": {
