@@ -7,12 +7,7 @@
   "closed_trades_count": 30,
   "winning_trades_count": 11,
   "positions": {},
-  "stopped_sides": {
-    "BTCUSDT": {
-      "side": "LONG",
-      "locked_at": "2026-12-28T05:00:55.692344+00:00"
-    }
-  },
+  "stopped_sides": {},
   "last_exit_times": {
     "ETHUSDT": "2026-12-28T08:01:05.023889+00:00",
     "SOLUSDT": "2026-12-27T03:00:58.153544+00:00",
