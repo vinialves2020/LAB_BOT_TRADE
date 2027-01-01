@@ -3,9 +3,19 @@
 Este documento registra o histórico contínuo das decisões tomadas pelo algoritmo **V6.1 Institutional Regime-Weighted CTA** na Binance.
 Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias (`EMA 48h/168h/720h`), dimensionamento inverso à volatilidade (`30% Vol Target`), Chandelier ATR Stop (`5.5x` em candle 1h fechado + Hard Stop `-10%` ao vivo), filtro assimétrico contra `LONG` em `MACRO_BEAR` e Ensemble 5x XGBoost com circuit breaker OOS.
 
-**Última Atualização**: `2027-01-01 22:45:41 UTC` | **Ledger**: `paper_1000`
+**Última Atualização**: `2027-01-01 23:00:46 UTC` | **Ledger**: `paper_1000`
 
 <!-- AUDIT_START -->
+### 🕒 Ciclo `2027-01-01 23:00:46 UTC` | Patrimônio: **$966.79 USDT** (Caixa: `$772.98`)
+
+| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
+|:---|---:|:---:|---:|:---:|---:|---:|:---|
+| **BTCUSDT** | $47,541.90 | ⚪ **CASH** | **+0.57%** | `MACRO_BEAR` | `47%` | `-4.4 bps` | Tendência neutra (+0.57% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,561.86 | 🟡 **HOLD LONG** | **+1.35%** | `MACRO_BULL` | `50%` | `+14.1 bps` | Posição LONG ativa há 35.0h (PnL: -4.71% · Stop ATR 1h: $1,562.30 · MACRO_BULL) |
+| **SOLUSDT** | $58.92 | ⚪ **CASH** | **+0.46%** | `MACRO_BEAR` | `55%` | `-33.5 bps` | Tendência neutra (+0.46% dentro do buffer ±0.80%) |
+
+---
+
 ### 🕒 Ciclo `2027-01-01 22:45:41 UTC` | Patrimônio: **$967.02 USDT** (Caixa: `$772.98`)
 
 | Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
@@ -353,13 +363,3 @@ Opera comprado (`LONG 1x`) e vendido (`SHORT 1x`) guiado por Momentum Multi-Dias
 | **BTCUSDT** | $49,416.67 | ⚪ **CASH** | **+1.04%** | `MACRO_BEAR` | `45%` | `+14.7 bps` | Sinal LONG bloqueado em MACRO_BEAR (V6.1 aguarda confirmação EMA168 >= EMA720 · Spread: +1.04%) |
 | **ETHUSDT** | $1,618.38 | 🟡 **HOLD LONG** | **+1.51%** | `MACRO_BULL` | `47%` | `-12.4 bps` | Posição LONG ativa há 26.2h (PnL: -1.26% · Stop ATR 1h: $1,566.50 · MACRO_BULL) |
 | **SOLUSDT** | $61.00 | ⚪ **CASH** | **+0.51%** | `MACRO_BEAR` | `53%` | `-4.3 bps` | Tendência neutra (+0.51% dentro do buffer ±0.80%) |
-
----
-
-### 🕒 Ciclo `2027-01-01 14:01:11 UTC` | Patrimônio: **$974.39 USDT** (Caixa: `$772.98`)
-
-| Ativo | Preço | Sinal | Spread EMA48/168 | Regime Macro | Vol Anual | ML 12h | Racional Quantitativo |
-|:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $49,571.43 | ⚪ **CASH** | **+1.04%** | `MACRO_BEAR` | `45%` | `+14.7 bps` | Sinal LONG bloqueado em MACRO_BEAR (V6.1 aguarda confirmação EMA168 >= EMA720 · Spread: +1.04%) |
-| **ETHUSDT** | $1,623.12 | 🟡 **HOLD LONG** | **+1.51%** | `MACRO_BULL` | `47%` | `-12.4 bps` | Posição LONG ativa há 26.0h (PnL: -0.97% · Stop ATR 1h: $1,566.50 · MACRO_BULL) |
-| **SOLUSDT** | $61.06 | ⚪ **CASH** | **+0.51%** | `MACRO_BEAR` | `53%` | `-4.3 bps` | Tendência neutra (+0.51% dentro do buffer ±0.80%) |
