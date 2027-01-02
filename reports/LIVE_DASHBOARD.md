@@ -1,31 +1,30 @@
 # 🤖 BOTTRADE V6.1 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2027-01-01 23:45:51 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2027-01-02 00:00:53 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$965.09 USDT** (`-3.49%`)
-- **Caixa Disponivel**: **$772.98 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$192.12 USDT**
-- **Motor V6 (desde 19/11)**: **14** trades | **Win Rate**: **42.9%** | **PnL Realizado**: **$+16.17 USDT**
-- **Ledger Acumulado (V5+V6)**: **30** trades | **Win Rate**: **36.7%** | **PnL Realizado**: **$-23.47 USDT**
+- **Patrimonio Liquido Total**: **$964.92 USDT** (`-3.51%`)
+- **Caixa Disponivel**: **$964.92 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$0.00 USDT**
+- **Motor V6 (desde 19/11)**: **15** trades | **Win Rate**: **40.0%** | **PnL Realizado**: **$+4.56 USDT**
+- **Ledger Acumulado (V5+V6)**: **31** trades | **Win Rate**: **35.5%** | **PnL Realizado**: **$-35.08 USDT**
 
 ## 📊 Sinais CTA em Tempo Real (TSMOM EMA 48h/168h/720h + Volatility Targeting + ML Guard)
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $47,296.36 | ⚪ **CASH** | **+0.57%** | `MACRO_BEAR` | `47%` | `-4.4 bps (passivo)` | Tendência neutra (+0.57% dentro do buffer ±0.80%) |
-| **ETHUSDT** | $1,548.18 | 🟡 **HOLD LONG** | **+1.35%** | `MACRO_BULL` | `50%` | `+14.1 bps (passivo)` | Posição LONG ativa há 35.7h (PnL: -5.54% · Stop ATR 1h: $1,562.30 · MACRO_BULL) |
-| **SOLUSDT** | $58.55 | ⚪ **CASH** | **+0.46%** | `MACRO_BEAR` | `55%` | `-33.5 bps (passivo)` | Tendência neutra (+0.46% dentro do buffer ±0.80%) |
+| **BTCUSDT** | $47,321.49 | ⚪ **CASH** | **+0.46%** | `MACRO_BEAR` | `48%` | `-0.7 bps (passivo)` | Tendência neutra (+0.46% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,548.00 | 🚪 **CLOSE** | **+1.24%** | `MACRO_BULL` | `50%` | `+22.6 bps (passivo)` | Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $1,561.00 · melhor +0.20% · realizou -5.55%) |
+| **SOLUSDT** | $58.58 | ⚪ **CASH** | **+0.37%** | `MACRO_BEAR` | `55%` | `-14.8 bps (passivo)` | Tendência neutra (+0.37% dentro do buffer ±0.80%) |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
-| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR 1h (5.5x) | PnL Aberto (%) |
-|:---|:---:|---:|---:|---:|---:|---:|
-| **ETHUSDT** | 🟢 LONG | $203.39 | $1,639.03 | $1,548.18 | $1,562.30 | **`-5.54%`** |
+> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
 | Ativo | Lado | Abertura | Fechamento | Entrada | Saida | PnL Liquido (%) | PnL (USDT) | Motivo da Saida |
 |:---|:---:|:---|:---|---:|---:|---:|---:|:---|
+| **ETHUSDT** | `LONG` | `2026-12-31T12:01` | `2027-01-02 00:00` | $1,639.03 | $1,548.00 | **`-5.71%`** | `$-11.61` | Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $1,561.00 · melhor +0.20% · realizou -5.55%) |
 | **ETHUSDT** | `LONG` | `2026-12-23T06:00` | `2026-12-28 08:01` | $1,522.80 | $1,529.91 | **`+0.31%`** | `$+0.20` | Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $1,543.18 · melhor +5.84% · realizou +0.47%) |
 | **BTCUSDT** | `LONG` | `2026-12-24T00:00` | `2026-12-28 05:00` | $47,096.85 | $48,334.98 | **`+2.47%`** | `$+1.66` | Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $48,408.74 · melhor +7.05% · realizou +2.63%) |
 | **SOLUSDT** | `LONG` | `2026-12-24T09:00` | `2026-12-27 03:00` | $60.21 | $59.48 | **`-1.37%`** | `$-0.81` | Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $59.70 · melhor +3.62% · realizou -1.21%) |
@@ -35,4 +34,3 @@
 | **ETHUSDT** | `SHORT` | `2026-12-14T23:00` | `2026-12-17 03:45` | $1,373.01 | $1,399.25 | **`-2.07%`** | `$-2.44` | Chandelier ATR(5.5x) SHORT acionado (stop $1,398.68 · melhor +4.59% · realizou -1.91%) |
 | **BTCUSDT** | `SHORT` | `2026-12-03T06:15` | `2026-12-07 05:15` | $56,530.06 | $47,730.02 | **`+15.39%`** | `$+27.41` | Chandelier ATR(5.5x) SHORT acionado (stop $47,709.19 · melhor +26.60% · realizou +15.57%) |
 | **SOLUSDT** | `SHORT` | `2026-12-03T10:00` | `2026-12-03 15:45` | $65.34 | $67.49 | **`-3.45%`** | `$-5.19` | Chandelier ATR(5.5x) SHORT acionado (stop $67.43 · melhor +3.78% · realizou -3.29%) |
-| **ETHUSDT** | `SHORT` | `2026-12-03T07:30` | `2026-12-03 15:30` | $1,578.16 | $1,597.86 | **`-1.41%`** | `$-2.52` | Chandelier ATR(5.5x) SHORT acionado (stop $1,595.26 · melhor +5.55% · realizou -1.25%) |

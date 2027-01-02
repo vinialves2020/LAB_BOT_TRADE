@@ -2,35 +2,37 @@
   "ledger": "paper_1000",
   "engine_version": "V6.1-CTA-LS1x",
   "initial_cash": 1000.0,
-  "cash": 772.9771,
-  "realized_pnl_usdt": -23.4675,
-  "closed_trades_count": 30,
+  "cash": 964.9174,
+  "realized_pnl_usdt": -35.0799,
+  "closed_trades_count": 31,
   "winning_trades_count": 11,
-  "positions": {
+  "positions": {},
+  "stopped_sides": {
     "ETHUSDT": {
-      "asset": "ETHUSDT",
       "side": "LONG",
-      "quantity": 0.124094,
-      "entry_price": 1639.03,
-      "peak_price": 1642.32,
-      "trough_price": 1642.32,
-      "atr_stop_price": 1562.2996,
-      "notional_usdt": 203.39,
-      "entry_fee_usdt": 0.1627,
-      "opened_at": "2026-12-31T12:01:12.158065+00:00",
-      "macro_regime": "MACRO_BULL",
-      "entry_ml_bps": -17.11,
-      "entry_ml_tilt": 1.0,
-      "entry_reason": "Entrada CTA LONG 1x [A Favor do Macro] · Spread EMA48/168: +1.74% · Peso: 20.8% · Stop ATR 1h: $1,565.75"
+      "locked_at": "2027-01-02T00:00:48.904990+00:00"
     }
   },
-  "stopped_sides": {},
   "last_exit_times": {
-    "ETHUSDT": "2026-12-28T08:01:05.023889+00:00",
+    "ETHUSDT": "2027-01-02T00:00:48.904990+00:00",
     "SOLUSDT": "2026-12-27T03:00:58.153544+00:00",
     "BTCUSDT": "2026-12-28T05:00:55.692344+00:00"
   },
   "trade_history": [
+    {
+      "asset": "ETHUSDT",
+      "side": "LONG",
+      "engine_version": "V6.1-CTA-LS1x",
+      "opened_at": "2026-12-31T12:01:12.158065+00:00",
+      "closed_at": "2027-01-02 00:00:48 UTC",
+      "entry_price": 1639.03,
+      "exit_price": 1548.0,
+      "quantity": 0.124094,
+      "gross_pnl_pct": -5.55,
+      "net_pnl_pct": -5.71,
+      "net_pnl_usdt": -11.61,
+      "exit_reason": "Chandelier ATR(5.5x) LONG acionado [1h fechado] (stop $1,561.00 · melhor +0.20% · realizou -5.55%)"
+    },
     {
       "asset": "ETHUSDT",
       "side": "LONG",
@@ -409,7 +411,7 @@
       "exit_reason": "Trailing Stop acionado (pico +1.10%, realizou +0.50%)"
     }
   ],
-  "v6_closed_trades_count": 14,
+  "v6_closed_trades_count": 15,
   "v6_winning_trades_count": 6,
-  "v6_realized_pnl_usdt": 16.1703
+  "v6_realized_pnl_usdt": 4.5579
 }
