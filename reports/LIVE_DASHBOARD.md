@@ -1,10 +1,10 @@
 # 🤖 BOTTRADE V6.1 - Painel Oficial de Paper Trading (Institutional CTA Long/Short 1x)
-**Ultima Atualizacao**: `2027-01-02 11:45:56 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
+**Ultima Atualizacao**: `2027-01-02 12:00:57 UTC` | **Ledger**: `paper_1000` | **Status**: 🟢 **ONLINE**
 
 ## 💰 Resumo da Carteira (1x Sem Alavancagem)
-- **Patrimonio Liquido Total**: **$964.92 USDT** (`-3.51%`)
-- **Caixa Disponivel**: **$964.92 USDT**
-- **Capital em Posicoes (Long + Short 1x)**: **$0.00 USDT**
+- **Patrimonio Liquido Total**: **$964.78 USDT** (`-3.52%`)
+- **Caixa Disponivel**: **$793.03 USDT**
+- **Capital em Posicoes (Long + Short 1x)**: **$171.75 USDT**
 - **Motor V6 (desde 19/11)**: **15** trades | **Win Rate**: **40.0%** | **PnL Realizado**: **$+4.56 USDT**
 - **Ledger Acumulado (V5+V6)**: **31** trades | **Win Rate**: **35.5%** | **PnL Realizado**: **$-35.08 USDT**
 
@@ -12,13 +12,15 @@
 
 | Ativo | Preco Atual | Sinal | Spread EMA48/168 | Regime Macro (30d) | Vol Anual | ML 12h | Status / Diagnostico |
 |:---|---:|:---:|---:|:---:|---:|---:|:---|
-| **BTCUSDT** | $47,141.07 | ⚪ **CASH** | **-0.69%** | `MACRO_BEAR` | `47%` | `-27.4 bps (passivo)` | Tendência neutra (-0.69% dentro do buffer ±0.80%) |
-| **ETHUSDT** | $1,529.61 | ⚪ **CASH** | **+0.03%** | `MACRO_BULL` | `50%` | `-145.7 bps (passivo)` | Tendência neutra (+0.03% dentro do buffer ±0.80%) |
-| **SOLUSDT** | $57.61 | ⚪ **CASH** | **-0.74%** | `MACRO_BEAR` | `56%` | `-68.3 bps (passivo)` | Tendência neutra (-0.74% dentro do buffer ±0.80%) |
+| **BTCUSDT** | $47,144.84 | ⚪ **CASH** | **-0.76%** | `MACRO_BEAR` | `47%` | `-36.2 bps (passivo)` | Tendência neutra (-0.76% dentro do buffer ±0.80%) |
+| **ETHUSDT** | $1,531.40 | ⚪ **CASH** | **-0.05%** | `MACRO_BULL` | `50%` | `-82.2 bps (passivo)` | Tendência neutra (-0.05% dentro do buffer ±0.80%) |
+| **SOLUSDT** | $57.63 | 🔴 **SHORT** | **-0.81%** | `MACRO_BEAR` | `56%` | `-64.9 bps (passivo)` | Entrada CTA SHORT 1x [A Favor do Macro] · Spread EMA48/168: -0.81% · Peso: 17.8% · Stop ATR 1h: $61.03 |
 
 ## 📈 Posicoes Abertas (Long & Short 1x)
 
-> *Nenhuma posicao aberta no momento. Aguardando confirmacao de tendencia TSMOM (EMA48/168 fora da zona neutra ±0.80%).*
+| Ativo | Lado | Margem (USDT) | Preco Entrada | Preco Atual | Stop ATR 1h (5.5x) | PnL Aberto (%) |
+|:---|:---:|---:|---:|---:|---:|---:|
+| **SOLUSDT** | 🔴 SHORT | $171.75 | $57.63 | $57.63 | $61.03 | **`+0.00%`** |
 
 ## 🏆 Historico Recente de Operacoes Fechadas
 
